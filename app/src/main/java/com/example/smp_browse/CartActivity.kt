@@ -1,0 +1,90 @@
+package com.example.smp_browse
+
+import android.os.Bundle
+import android.view.View
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
+
+class CartActivity : AppCompatActivity() {
+
+    private lateinit var adapter: CartAdapter
+    private lateinit var tvSubtotal: TextView
+    private lateinit var tvPlatformFee: TextView
+    private lateinit var tvTotal: TextView
+    private lateinit var rvCartItems: RecyclerView
+    private lateinit var tvEmptyCart: TextView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_cart)
+
+        // 1. Find views
+        val toolbar = findViewById<MaterialToolbar>(R.id.cartToolbar)
+        rvCartItems = findViewById(R.id.rvCartItems)
+        tvSubtotal = findViewById(R.id.tvSubtotal)
+        tvPlatformFee = findViewById(R.id.tvPlatformFee)
+        tvTotal = findViewById(R.id.tvTotal)
+        tvEmptyCart = findViewById(R.id.tvEmptyCart)
+        val btnProceedCheckout = findViewById<MaterialButton>(R.id.btnProceedCheckout)
+
+        // 2. Toolbar back button
+        toolbar.setNavigationOnClickListener { finish() }
+
+        // 3. Set up the RecyclerView
+        rvCartItems.layoutManager = LinearLayoutManager(this)
+
+        // 4. Load cart items
+        refreshCart()
+
+        // 5. Proceed to checkout
+        btnProceedCheckout.setOnClickListener {
+            if (CartManager.getItemCount() == 0) {
+                Toast.makeText(this, "Your cart is empty!", Toast.LENGTH_SHORT).show()
+            } else {
+                startActivity(android.content.Intent(this, CheckoutActivity::class.java))
+            }
+        }
+    }
+
+    private fun refreshCart() {
+        val items = CartManager.cartItems
+
+        if (items.isEmpty()) {
+            tvEmptyCart.visibility = View.VISIBLE
+            rvCartItems.visibility = View.GONE
+        } else {
+            tvEmptyCart.visibility = View.GONE
+            rvCartItems.visibility = View.VISIBLE
+        }
+
+        adapter = CartAdapter(
+            items,
+            onDeleteClick = { cartItem ->
+                CartManager.removeFromCart(cartItem)
+                refreshCart()
+            },
+            onIncreaseClick = { cartItem ->
+                CartManager.incrementQuantity(cartItem)
+                refreshCart()
+            },
+            onDecreaseClick = { cartItem ->
+                CartManager.decrementQuantity(cartItem)
+                refreshCart()
+            }
+        )
+        rvCartItems.adapter = adapter
+
+        val subtotal = CartManager.getSubtotal()
+        val platformFee = subtotal * 0.015
+        val total = subtotal + platformFee
+
+        tvSubtotal.text = "R%.2f".format(subtotal)
+        tvPlatformFee.text = "R%.2f".format(platformFee)
+        tvTotal.text = "R%.2f".format(total)
+    }
+}
