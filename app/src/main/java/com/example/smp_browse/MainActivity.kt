@@ -29,10 +29,10 @@ class MainActivity : AppCompatActivity() {
 
 
         // 2. Create Fake Data
-        val fakeProducts = getFakeProducts()
+        val allProducts = getFakeProducts()
 
         // 3. Set up the Adapter
-        val adapter = ProductAdapter(fakeProducts) { selectedProduct ->
+        val adapter = ProductAdapter(allProducts) { selectedProduct ->
             // Create an Intent to go to ProductDetailsActivity
             val intent = android.content.Intent(this, ProductDetailsActivity::class.java)
 
@@ -48,6 +48,18 @@ class MainActivity : AppCompatActivity() {
 
         // 5. Attach the adapter
         rvProducts.adapter = adapter
+        // Filter chips
+        val chipGroup = findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipGroupCategories)
+        chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            val selectedId = checkedIds.firstOrNull()
+            val filtered = when (selectedId) {
+                R.id.chipBooks -> allProducts.filter { it.category == "Books" }
+                R.id.chipElectronics -> allProducts.filter { it.category == "Electronics" }
+                R.id.chipFurniture -> allProducts.filter { it.category == "Furniture" }
+                else -> allProducts // chipAll or nothing selected
+            }
+            adapter.updateList(filtered)
+        }
 
         // Cart button click
         val cardCartButton = findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardCartButton)
@@ -73,7 +85,8 @@ class MainActivity : AppCompatActivity() {
                 price = 285.0,
                 condition = "Like New",
                 sellerName = "Chemistry & Bio Dept.",
-                imageUrls = emptyList() // We aren't loading real images yet
+                imageUrls = emptyList(),
+                category = "Books"
             ),
             Product(
                 id = "2",
@@ -81,7 +94,8 @@ class MainActivity : AppCompatActivity() {
                 price = 120.0,
                 condition = "New",
                 sellerName = "North Campus Dorms",
-                imageUrls = emptyList()
+                imageUrls = emptyList(),
+                category = "Furniture"
             ),
             Product(
                 id = "3",
@@ -89,7 +103,8 @@ class MainActivity : AppCompatActivity() {
                 price = 360.0,
                 condition = "Good",
                 sellerName = "Off-Campus Housing",
-                imageUrls = emptyList()
+                imageUrls = emptyList(),
+                category = "Furniture"
             ),
             Product(
                 id = "4",
@@ -97,7 +112,8 @@ class MainActivity : AppCompatActivity() {
                 price = 250.0,
                 condition = "Good",
                 sellerName = "Engineering Quad",
-                imageUrls = emptyList()
+                imageUrls = emptyList(),
+                category = "Electronics"
             ),
             Product(
                 id = "5",
@@ -105,7 +121,8 @@ class MainActivity : AppCompatActivity() {
                 price = 450.0,
                 condition = "Excellent",
                 sellerName = "South Campus",
-                imageUrls = emptyList()
+                imageUrls = emptyList(),
+                category = "Furniture"
             )
         )
     }

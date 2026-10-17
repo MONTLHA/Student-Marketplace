@@ -82,26 +82,15 @@
             android:scrollbars="none"
             app:layout_constraintTop_toBottomOf="@id/tvHeader">
 
-            <LinearLayout
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupCategories"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                app:singleLine="true"
+                app:singleSelection="true"
+                app:selectionRequired="true">
 
-                <!-- "Filters" Button with a count -->
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipFilter"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Filters"
-                    app:chipIcon="@drawable/ic_arrow_back_24"
-                    app:chipIconTint="#2563EB"
-                    app:chipStrokeColor="#2563EB"
-                    app:chipStrokeWidth="1dp"
-                    app:chipBackgroundColor="#EFF6FF"
-                    android:textColor="#2563EB" />
-
-                <!-- Category Chips -->
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipAll"
                     style="@style/Widget.Material3.Chip.Filter"
@@ -134,8 +123,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="Furniture" />
-
-            </LinearLayout>
+            </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
     </LinearLayout>
 
