@@ -95,7 +95,7 @@ class PaymentFragment : Fragment() {
         val itemsSnapshot = CartManager.cartItems.map { it.copy() }
 
         val newOrder = Order(
-            buyerId = FirebaseAuth.getInstance().currentUser?.uid ?: "guest",
+            buyerId = CurrentUser.get().uid,
             items = itemsSnapshot,
             subtotal = subtotal,
             platformFee = platformFee,
@@ -121,13 +121,14 @@ class PaymentFragment : Fragment() {
                 CartManager.clearCart()
 
                 // Show success
-                Toast.makeText(
-                    requireContext(),
-                    "Order placed! Order #${docRef.id.takeLast(6)}",
-                    Toast.LENGTH_LONG
-                ).show()
-
-                // Close the whole checkout flow
+                // Launch the confirmation screen with order details
+                val confirmationIntent = android.content.Intent(requireContext(), OrderConfirmationActivity::class.java).apply {
+                    putExtra("EXTRA_ORDER_ID", docRef.id)
+                    putExtra("EXTRA_ORDER_TOTAL", total)
+                    putExtra("EXTRA_ORDER_BUILDING", delivery.building)
+                    putExtra("EXTRA_ORDER_ROOM", delivery.roomNumber)
+                }
+                startActivity(confirmationIntent)
                 requireActivity().finish()
             }
             .addOnFailureListener { e ->

@@ -23,7 +23,7 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
+        android.util.Log.d("AUTH_DEBUG", "currentUser = ${com.google.firebase.auth.FirebaseAuth.getInstance().currentUser}")
         // 1. Find the RecyclerView
         val rvProducts = findViewById<RecyclerView>(R.id.rvProducts)
 
@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(android.content.Intent(this, CartActivity::class.java))
         }
     }
+
 
     override fun onResume() {
         super.onResume()

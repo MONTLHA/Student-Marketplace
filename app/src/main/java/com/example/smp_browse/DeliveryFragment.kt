@@ -67,13 +67,17 @@ class DeliveryFragment : Fragment() {
         )
         actvBuilding.setAdapter(buildingAdapter)
 
-        // If we already have saved delivery info (user navigated back), pre-fill it
+        // If the user has already filled in this form, keep their input.
+// Otherwise, pre-fill from CurrentUser.
         currentDeliveryInfo?.let { saved ->
             etFullName.setText(saved.fullName)
             actvBuilding.setText(saved.building, false)
             etRoomNumber.setText(saved.roomNumber)
             etPhone.setText(saved.phone)
             etInstructions.setText(saved.instructions)
+        } ?: run {
+            // No saved delivery info — use the logged-in user's name as default
+            etFullName.setText(CurrentUser.get().displayName)
         }
 
         // Continue to payment
