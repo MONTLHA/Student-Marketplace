@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- Dark navy cover background -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M0,0h100v100H0z"/>
+    <!-- Book spine -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M0,0h10v100H0z"/>
+    <!-- Geometric network art -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.2"
+        android:pathData="M20,30 L50,15 L80,35 L70,70 L35,65 Z M50,15 L70,70 M20,30 L70,70 M80,35 L35,65"/>
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M20,30m-2.5,0a2.5,2.5 0 1,1 5,0a2.5,2.5 0 1,1 -5,0 M50,15m-2.5,0a2.5,2.5 0 1,1 5,0a2.5,2.5 0 1,1 -5,0 M80,35m-2.5,0a2.5,2.5 0 1,1 5,0a2.5,2.5 0 1,1 -5,0 M70,70m-2.5,0a2.5,2.5 0 1,1 5,0a2.5,2.5 0 1,1 -5,0 M35,65m-2.5,0a2.5,2.5 0 1,1 5,0a2.5,2.5 0 1,1 -5,0"/>
+    <!-- Title block -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M20,10h60v4H20z M20,16h40v3H20z"/>
+</vector>
