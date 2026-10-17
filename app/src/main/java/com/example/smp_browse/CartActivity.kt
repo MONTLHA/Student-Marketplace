@@ -17,7 +17,7 @@ class CartActivity : AppCompatActivity() {
     private lateinit var tvPlatformFee: TextView
     private lateinit var tvTotal: TextView
     private lateinit var rvCartItems: RecyclerView
-    private lateinit var tvEmptyCart: TextView
+    private lateinit var llEmptyState: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,11 +29,15 @@ class CartActivity : AppCompatActivity() {
         tvSubtotal = findViewById(R.id.tvSubtotal)
         tvPlatformFee = findViewById(R.id.tvPlatformFee)
         tvTotal = findViewById(R.id.tvTotal)
-        tvEmptyCart = findViewById(R.id.tvEmptyCart)
+        llEmptyState = findViewById(R.id.llEmptyState)
         val btnProceedCheckout = findViewById<MaterialButton>(R.id.btnProceedCheckout)
+        val btnStartShopping = findViewById<MaterialButton>(R.id.btnStartShopping)
 
         // 2. Toolbar back button
         toolbar.setNavigationOnClickListener { finish() }
+
+        // 2b. Start Shopping button (empty state)
+        btnStartShopping.setOnClickListener { finish() }
 
         // 3. Set up the RecyclerView
         rvCartItems.layoutManager = LinearLayoutManager(this)
@@ -54,12 +58,16 @@ class CartActivity : AppCompatActivity() {
     private fun refreshCart() {
         val items = CartManager.cartItems
 
+        val cvSummary = findViewById<com.google.android.material.card.MaterialCardView>(R.id.cvSummary)
+
         if (items.isEmpty()) {
-            tvEmptyCart.visibility = View.VISIBLE
+            llEmptyState.visibility = View.VISIBLE
             rvCartItems.visibility = View.GONE
+            cvSummary.visibility = View.GONE
         } else {
-            tvEmptyCart.visibility = View.GONE
+            llEmptyState.visibility = View.GONE
             rvCartItems.visibility = View.VISIBLE
+            cvSummary.visibility = View.VISIBLE
         }
 
         adapter = CartAdapter(

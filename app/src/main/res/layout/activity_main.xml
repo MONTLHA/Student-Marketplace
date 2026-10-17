@@ -47,12 +47,15 @@
 
             <TextView
                 android:id="@+id/tvCartBadge"
-                android:layout_width="18dp"
+                android:layout_width="wrap_content"
                 android:layout_height="18dp"
+                android:minWidth="18dp"
+                android:paddingHorizontal="4dp"
                 android:layout_gravity="top|end"
                 android:layout_margin="4dp"
-                android:background="#EF4444"
+                android:background="@drawable/badge_bg"
                 android:gravity="center"
+                android:visibility="gone"
                 android:text="0"
                 android:textColor="@android:color/white"
                 android:textSize="10sp"
