@@ -48,18 +48,47 @@ class MainActivity : AppCompatActivity() {
 
         // 5. Attach the adapter
         rvProducts.adapter = adapter
-        // Filter chips
+
+        // Find chip group and search field
         val chipGroup = findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipGroupCategories)
-        chipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
-            val selectedId = checkedIds.firstOrNull()
-            val filtered = when (selectedId) {
-                R.id.chipBooks -> allProducts.filter { it.category == "Books" }
-                R.id.chipElectronics -> allProducts.filter { it.category == "Electronics" }
-                R.id.chipFurniture -> allProducts.filter { it.category == "Furniture" }
-                else -> allProducts // chipAll or nothing selected
+        val etSearch = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etSearch)
+
+        // Helper that applies BOTH chip filter AND search query
+        fun applyFilters() {
+            val checkedId = chipGroup.checkedChipId
+            val query = etSearch.text?.toString()?.trim()?.lowercase() ?: ""
+
+            val filtered = allProducts.filter { product ->
+                val matchesCategory = when (checkedId) {
+                    R.id.chipBooks -> product.category == "Books"
+                    R.id.chipElectronics -> product.category == "Electronics"
+                    R.id.chipFurniture -> product.category == "Furniture"
+                    else -> true
+                }
+                val matchesSearch = query.isEmpty() ||
+                        product.title.lowercase().contains(query) ||
+                        product.sellerName.lowercase().contains(query)
+                matchesCategory && matchesSearch
             }
             adapter.updateList(filtered)
         }
+
+        // Chip changes reapply filters
+        chipGroup.setOnCheckedStateChangeListener { _, _ ->
+            applyFilters()
+        }
+
+        // Search text changes reapply filters in real time
+        etSearch.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                applyFilters()
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
+        // Apply once at startup so the initial state is consistent
+        applyFilters()
 
         // Cart button click
         val cardCartButton = findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardCartButton)
