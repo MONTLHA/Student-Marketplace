@@ -1,11 +1,355 @@
 package com.example.smp_browse
 
+import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import com.google.android.material.card.MaterialCardView
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class OrderHistoryActivity : AppCompatActivity() {
+
+    private val allOrdersList = mutableListOf<Order>()
+    private var currentFilter = "all" // "all", "active", "completed", "cancelled"
+
+    private lateinit var chipAllOrders: LinearLayout
+    private lateinit var tvAllOrdersLabel: TextView
+    private lateinit var tvAllOrdersCount: TextView
+
+    private lateinit var chipActiveOrders: LinearLayout
+    private lateinit var tvActiveOrdersLabel: TextView
+    private lateinit var tvActiveOrdersCount: TextView
+
+    private lateinit var chipCompletedOrders: LinearLayout
+    private lateinit var tvCompletedOrdersLabel: TextView
+    private lateinit var tvCompletedOrdersCount: TextView
+
+    private lateinit var chipCancelledOrders: LinearLayout
+    private lateinit var tvCancelledOrdersLabel: TextView
+    private lateinit var tvCancelledOrdersCount: TextView
+
+    private lateinit var llOrdersContainer: LinearLayout
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_order_history)
+
+        bindViews()
+        setupListeners()
+
+        loadOrdersFromFirestore()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh orders on resume in case status was changed in Order Details
+        loadOrdersFromFirestore()
+    }
+
+    private fun bindViews() {
+        chipAllOrders = findViewById(R.id.chipAllOrders)
+        tvAllOrdersLabel = findViewById(R.id.tvAllOrdersLabel)
+        tvAllOrdersCount = findViewById(R.id.tvAllOrdersCount)
+
+        chipActiveOrders = findViewById(R.id.chipActiveOrders)
+        tvActiveOrdersLabel = findViewById(R.id.tvActiveOrdersLabel)
+        tvActiveOrdersCount = findViewById(R.id.tvActiveOrdersCount)
+
+        chipCompletedOrders = findViewById(R.id.chipCompletedOrders)
+        tvCompletedOrdersLabel = findViewById(R.id.tvCompletedOrdersLabel)
+        tvCompletedOrdersCount = findViewById(R.id.tvCompletedOrdersCount)
+
+        chipCancelledOrders = findViewById(R.id.chipCancelledOrders)
+        tvCancelledOrdersLabel = findViewById(R.id.tvCancelledOrdersLabel)
+        tvCancelledOrdersCount = findViewById(R.id.tvCancelledOrdersCount)
+
+        llOrdersContainer = findViewById(R.id.llOrdersContainer)
+    }
+
+    private fun setupListeners() {
+        findViewById<ImageView>(R.id.btnBack).setOnClickListener {
+            finish()
+        }
+
+        chipAllOrders.setOnClickListener {
+            selectFilter("all")
+        }
+
+        chipActiveOrders.setOnClickListener {
+            selectFilter("active")
+        }
+
+        chipCompletedOrders.setOnClickListener {
+            selectFilter("completed")
+        }
+
+        chipCancelledOrders.setOnClickListener {
+            selectFilter("cancelled")
+        }
+    }
+
+    private fun loadOrdersFromFirestore() {
+        val db = FirebaseFirestore.getInstance()
+        val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
+
+        val query = if (!currentUserId.isNullOrEmpty()) {
+            db.collection("orders").whereEqualTo("buyerId", currentUserId)
+        } else {
+            db.collection("orders")
+        }
+
+        query.get()
+            .addOnSuccessListener { querySnapshot ->
+                allOrdersList.clear()
+                for (doc in querySnapshot.documents) {
+                    val order = doc.toObject(Order::class.java)
+                    if (order != null) {
+                        val finalOrder = if (order.orderId.isBlank()) order.copy(orderId = doc.id) else order
+                        allOrdersList.add(finalOrder)
+                    }
+                }
+
+                // If Firestore is empty, add demo mock orders for presentation
+                if (allOrdersList.isEmpty()) {
+                    populateFallbackMockOrders()
+                }
+
+                updateCountsAndRender()
+            }
+            .addOnFailureListener {
+                allOrdersList.clear()
+                populateFallbackMockOrders()
+                updateCountsAndRender()
+            }
+    }
+
+    private fun populateFallbackMockOrders() {
+        allOrdersList.add(
+            Order(
+                orderId = "AE-2023-0891",
+                items = listOf(
+                    CartItem(
+                        Product(
+                            id = "p1",
+                            title = "Advanced Linear Algebra, 4th Edition",
+                            price = 85.00,
+                            condition = "Like New",
+                            sellerName = "Jane D. (Verified Student)"
+                        ),
+                        quantity = 1
+                    )
+                ),
+                subtotal = 85.00,
+                total = 85.00,
+                status = "delivered",
+                timestamp = System.currentTimeMillis() - 1200000000L
+            )
+        )
+
+        allOrdersList.add(
+            Order(
+                orderId = "AE-2023-0942",
+                items = listOf(
+                    CartItem(
+                        Product(
+                            id = "p2",
+                            title = "TI-84 Plus CE Graphing Calculator",
+                            price = 42.50,
+                            condition = "Good",
+                            sellerName = "Mark S. (Verified Student)"
+                        ),
+                        quantity = 1
+                    )
+                ),
+                subtotal = 42.50,
+                total = 42.50,
+                status = "shipped",
+                timestamp = System.currentTimeMillis() - 600000000L
+            )
+        )
+
+        allOrdersList.add(
+            Order(
+                orderId = "AE-2023-0988",
+                items = listOf(
+                    CartItem(
+                        Product(
+                            id = "p3",
+                            title = "Biology 101 Bundle (Textbook + Lab Manual)",
+                            price = 120.00,
+                            condition = "New",
+                            sellerName = "Campus Bookstore"
+                        ),
+                        quantity = 1
+                    )
+                ),
+                subtotal = 120.00,
+                total = 120.00,
+                status = "pending",
+                timestamp = System.currentTimeMillis() - 100000000L
+            )
+        )
+    }
+
+    private fun updateCountsAndRender() {
+        val totalCount = allOrdersList.size
+        val activeCount = allOrdersList.count { it.status == "pending" || it.status == "shipped" }
+        val completedCount = allOrdersList.count { it.status == "delivered" || it.status == "completed" }
+        val cancelledCount = allOrdersList.count { it.status == "cancelled" }
+
+        tvAllOrdersCount.text = totalCount.toString()
+        tvActiveOrdersCount.text = activeCount.toString()
+        tvCompletedOrdersCount.text = completedCount.toString()
+        tvCancelledOrdersCount.text = cancelledCount.toString()
+
+        renderOrders(currentFilter)
+    }
+
+    private fun selectFilter(filter: String) {
+        currentFilter = filter
+
+        // Reset all chips to inactive
+        setChipInactive(chipAllOrders, tvAllOrdersLabel, tvAllOrdersCount)
+        setChipInactive(chipActiveOrders, tvActiveOrdersLabel, tvActiveOrdersCount)
+        setChipInactive(chipCompletedOrders, tvCompletedOrdersLabel, tvCompletedOrdersCount)
+        setChipInactive(chipCancelledOrders, tvCancelledOrdersLabel, tvCancelledOrdersCount)
+
+        // Set active chip
+        when (filter) {
+            "all" -> setChipActive(chipAllOrders, tvAllOrdersLabel, tvAllOrdersCount)
+            "active" -> setChipActive(chipActiveOrders, tvActiveOrdersLabel, tvActiveOrdersCount)
+            "completed" -> setChipActive(chipCompletedOrders, tvCompletedOrdersLabel, tvCompletedOrdersCount)
+            "cancelled" -> setChipActive(chipCancelledOrders, tvCancelledOrdersLabel, tvCancelledOrdersCount)
+        }
+
+        renderOrders(filter)
+    }
+
+    private fun setChipActive(chip: LinearLayout, label: TextView, count: TextView) {
+        chip.background = ContextCompat.getDrawable(this, R.drawable.bg_chip_active)
+        label.setTextColor(Color.WHITE)
+        count.background = ContextCompat.getDrawable(this, R.drawable.bg_count_badge_active)
+        count.setTextColor(Color.WHITE)
+    }
+
+    private fun setChipInactive(chip: LinearLayout, label: TextView, count: TextView) {
+        chip.background = ContextCompat.getDrawable(this, R.drawable.bg_chip_inactive)
+        label.setTextColor(Color.parseColor("#334155"))
+        count.background = ContextCompat.getDrawable(this, R.drawable.bg_count_badge_inactive)
+        count.setTextColor(Color.parseColor("#64748B"))
+    }
+
+    private fun renderOrders(filter: String) {
+        llOrdersContainer.removeAllViews()
+
+        val filteredList = when (filter) {
+            "active" -> allOrdersList.filter { it.status == "pending" || it.status == "shipped" }
+            "completed" -> allOrdersList.filter { it.status == "delivered" || it.status == "completed" }
+            "cancelled" -> allOrdersList.filter { it.status == "cancelled" }
+            else -> allOrdersList
+        }
+
+        val inflater = LayoutInflater.from(this)
+        val dateFormat = SimpleDateFormat("MMM d, yyyy", Locale.US)
+
+        for (order in filteredList) {
+            val cardView = inflater.inflate(R.layout.item_order_history, llOrdersContainer, false) as MaterialCardView
+
+            val llStatusBadge = cardView.findViewById<LinearLayout>(R.id.llStatusBadge)
+            val ivStatusIcon = cardView.findViewById<ImageView>(R.id.ivStatusIcon)
+            val tvStatusText = cardView.findViewById<TextView>(R.id.tvStatusText)
+            val btnViewDetails = cardView.findViewById<TextView>(R.id.btnViewDetails)
+
+            val tvPlacedDate = cardView.findViewById<TextView>(R.id.tvPlacedDate)
+            val tvOrderTotal = cardView.findViewById<TextView>(R.id.tvOrderTotal)
+            val tvOrderNumber = cardView.findViewById<TextView>(R.id.tvOrderNumber)
+
+            val ivItemImage = cardView.findViewById<ImageView>(R.id.ivItemImage)
+            val tvItemTitle = cardView.findViewById<TextView>(R.id.tvItemTitle)
+            val tvItemSeller = cardView.findViewById<TextView>(R.id.tvItemSeller)
+            val tvItemCondition = cardView.findViewById<TextView>(R.id.tvItemCondition)
+
+            // Bind status
+            when (order.status) {
+                "delivered", "completed" -> {
+                    llStatusBadge.background = ContextCompat.getDrawable(this, R.drawable.bg_status_delivered)
+                    ivStatusIcon.setImageResource(R.drawable.ic_check_circle)
+                    ivStatusIcon.setColorFilter(Color.parseColor("#16A34A"))
+                    tvStatusText.text = "Delivered"
+                    tvStatusText.setTextColor(Color.parseColor("#16A34A"))
+                }
+                "shipped" -> {
+                    llStatusBadge.background = ContextCompat.getDrawable(this, R.drawable.bg_status_shipped)
+                    ivStatusIcon.setImageResource(R.drawable.ic_truck)
+                    ivStatusIcon.setColorFilter(Color.parseColor("#2563EB"))
+                    tvStatusText.text = "Shipped"
+                    tvStatusText.setTextColor(Color.parseColor("#2563EB"))
+                }
+                "cancelled" -> {
+                    llStatusBadge.background = ContextCompat.getDrawable(this, R.drawable.bg_rounded_tag)
+                    ivStatusIcon.setImageResource(R.drawable.ic_clock)
+                    ivStatusIcon.setColorFilter(Color.parseColor("#EF4444"))
+                    tvStatusText.text = "Cancelled"
+                    tvStatusText.setTextColor(Color.parseColor("#EF4444"))
+                }
+                else -> { // "pending"
+                    llStatusBadge.background = ContextCompat.getDrawable(this, R.drawable.bg_status_pending)
+                    ivStatusIcon.setImageResource(R.drawable.ic_clock)
+                    ivStatusIcon.setColorFilter(Color.parseColor("#D97706"))
+                    tvStatusText.text = "Pending"
+                    tvStatusText.setTextColor(Color.parseColor("#D97706"))
+                }
+            }
+
+            // Bind Meta
+            tvPlacedDate.text = dateFormat.format(Date(order.timestamp))
+            tvOrderTotal.text = "R%.2f".format(order.total)
+
+            val orderNum = if (order.orderId.length >= 6) {
+                if (order.orderId.startsWith("AE-")) order.orderId else "AE-2023-${order.orderId.takeLast(4).uppercase(Locale.US)}"
+            } else {
+                "AE-2023-0891"
+            }
+            tvOrderNumber.text = orderNum
+
+            // Bind Product Item
+            if (order.items.isNotEmpty()) {
+                val item = order.items[0]
+                tvItemTitle.text = item.product.title.ifEmpty { "Product Order" }
+                tvItemSeller.text = "Seller: ${item.product.sellerName.ifEmpty { "Verified Student" }}"
+                tvItemCondition.text = "Condition: ${item.product.condition.ifEmpty { "Good" }}"
+
+                // Sample image thumbnails selector
+                if (item.product.title.contains("Algebra", ignoreCase = true) || item.product.title.contains("Linear", ignoreCase = true)) {
+                    ivItemImage.setImageResource(R.drawable.img_linear_algebra)
+                } else if (item.product.title.contains("Calculator", ignoreCase = true) || item.product.title.contains("TI-84", ignoreCase = true)) {
+                    ivItemImage.setImageResource(R.drawable.img_calculator)
+                } else if (item.product.title.contains("Biology", ignoreCase = true) || item.product.title.contains("Bundle", ignoreCase = true)) {
+                    ivItemImage.setImageResource(R.drawable.img_biology_bundle)
+                } else {
+                    ivItemImage.setImageResource(R.drawable.img_textbook)
+                }
+            }
+
+            // View details action
+            btnViewDetails.setOnClickListener {
+                val intent = Intent(this, OrderDetailsCancellationActivity::class.java).apply {
+                    putExtra("ORDER_ID", order.orderId)
+                }
+                startActivity(intent)
+            }
+
+            llOrdersContainer.addView(cardView)
+        }
     }
 }
