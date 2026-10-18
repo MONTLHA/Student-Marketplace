@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- Light background -->
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M0,0h100v100H0z"/>
+    <!-- Bottom book (green) -->
+    <path
+        android:fillColor="#15803D"
+        android:pathData="M15,65h70v18H15z"/>
+    <path
+        android:fillColor="#DCFCE7"
+        android:pathData="M18,68h64v3H18z"/>
+    <!-- Middle book (blue) -->
+    <path
+        android:fillColor="#1D4ED8"
+        android:pathData="M20,44h60v18H20z"/>
+    <path
+        android:fillColor="#DBEAFE"
+        android:pathData="M23,47h54v3H23z"/>
+    <!-- Top book (amber/brown) -->
+    <path
+        android:fillColor="#B45309"
+        android:pathData="M25,23h50v18H25z"/>
+    <path
+        android:fillColor="#FEF3C7"
+        android:pathData="M28,26h44v3H28z"/>
+    <!-- Ribbon tie wrapper string -->
+    <path
+        android:strokeColor="#78350F"
+        android:strokeWidth="2"
+        android:pathData="M48,20v65"/>
+</vector>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- Light desk surface background -->
+    <path
+        android:fillColor="#E2E8F0"
+        android:pathData="M0,0h100v100H0z"/>
+    <!-- Calculator body -->
+    <path
+        android:fillColor="#334155"
+        android:pathData="M25,15h50v70H25z"/>
+    <!-- Screen -->
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M30,22h40v20H30z"/>
+    <!-- Screen graph line -->
+    <path
+        android:strokeColor="#0F172A"
+        android:strokeWidth="1.5"
+        android:pathData="M32,38 Q50,24 68,34"/>
+    <!-- Keypad grid -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M30,48h9v8h-9z M45,48h9v8h-9z M60,48h9v8h-9z M30,59h9v8h-9z M45,59h9v8h-9z M60,59h9v8h-9z M30,70h9v8h-9z M45,70h9v8h-9z M60,70h9v8h-9z"/>
+</vector>

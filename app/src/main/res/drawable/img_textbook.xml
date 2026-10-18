@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- Dark navy book cover background -->
+    <path
+        android:fillColor="#0F2A4A"
+        android:pathData="M0,0h100v100H0z"/>
+    <!-- Book spine shadow -->
+    <path
+        android:fillColor="#091A30"
+        android:pathData="M0,0h12v100H0z"/>
+    <!-- Constellation lines and dots art -->
+    <path
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="1.5"
+        android:pathData="M25,25 L45,40 L75,30 L85,55 L55,70 L35,60 Z"/>
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M25,25m-3,0a3,3 0 1,1 6,0a3,3 0 1,1 -6,0 M45,40m-3,0a3,3 0 1,1 6,0a3,3 0 1,1 -6,0 M75,30m-3,0a3,3 0 1,1 6,0a3,3 0 1,1 -6,0 M85,55m-3,0a3,3 0 1,1 6,0a3,3 0 1,1 -6,0"/>
+    <!-- Book Title text representation -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M25,78h50v4H25z M25,85h35v3H25z"/>
+</vector>
