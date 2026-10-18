@@ -23,16 +23,16 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-
+        android.util.Log.d("AUTH_DEBUG", "currentUser = ${com.google.firebase.auth.FirebaseAuth.getInstance().currentUser}")
         // 1. Find the RecyclerView
         val rvProducts = findViewById<RecyclerView>(R.id.rvProducts)
 
 
         // 2. Create Fake Data
-        val fakeProducts = getFakeProducts()
+        val allProducts = getFakeProducts()
 
         // 3. Set up the Adapter
-        val adapter = ProductAdapter(fakeProducts) { selectedProduct ->
+        val adapter = ProductAdapter(allProducts) { selectedProduct ->
             // Create an Intent to go to ProductDetailsActivity
             val intent = android.content.Intent(this, ProductDetailsActivity::class.java)
 
@@ -49,12 +49,54 @@ class MainActivity : AppCompatActivity() {
         // 5. Attach the adapter
         rvProducts.adapter = adapter
 
+        // Find chip group and search field
+        val chipGroup = findViewById<com.google.android.material.chip.ChipGroup>(R.id.chipGroupCategories)
+        val etSearch = findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etSearch)
+
+        // Helper that applies BOTH chip filter AND search query
+        fun applyFilters() {
+            val checkedId = chipGroup.checkedChipId
+            val query = etSearch.text?.toString()?.trim()?.lowercase() ?: ""
+
+            val filtered = allProducts.filter { product ->
+                val matchesCategory = when (checkedId) {
+                    R.id.chipBooks -> product.category == "Books"
+                    R.id.chipElectronics -> product.category == "Electronics"
+                    R.id.chipFurniture -> product.category == "Furniture"
+                    else -> true
+                }
+                val matchesSearch = query.isEmpty() ||
+                        product.title.lowercase().contains(query) ||
+                        product.sellerName.lowercase().contains(query)
+                matchesCategory && matchesSearch
+            }
+            adapter.updateList(filtered)
+        }
+
+        // Chip changes reapply filters
+        chipGroup.setOnCheckedStateChangeListener { _, _ ->
+            applyFilters()
+        }
+
+        // Search text changes reapply filters in real time
+        etSearch.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                applyFilters()
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
+
+        // Apply once at startup so the initial state is consistent
+        applyFilters()
+
         // Cart button click
         val cardCartButton = findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardCartButton)
         cardCartButton.setOnClickListener {
             startActivity(android.content.Intent(this, CartActivity::class.java))
         }
     }
+
 
     override fun onResume() {
         super.onResume()
@@ -73,7 +115,8 @@ class MainActivity : AppCompatActivity() {
                 price = 285.0,
                 condition = "Like New",
                 sellerName = "Chemistry & Bio Dept.",
-                imageUrls = emptyList() // We aren't loading real images yet
+                imageUrls = emptyList(),
+                category = "Books"
             ),
             Product(
                 id = "2",
@@ -81,7 +124,8 @@ class MainActivity : AppCompatActivity() {
                 price = 120.0,
                 condition = "New",
                 sellerName = "North Campus Dorms",
-                imageUrls = emptyList()
+                imageUrls = emptyList(),
+                category = "Furniture"
             ),
             Product(
                 id = "3",
@@ -89,7 +133,8 @@ class MainActivity : AppCompatActivity() {
                 price = 360.0,
                 condition = "Good",
                 sellerName = "Off-Campus Housing",
-                imageUrls = emptyList()
+                imageUrls = emptyList(),
+                category = "Furniture"
             ),
             Product(
                 id = "4",
@@ -97,7 +142,8 @@ class MainActivity : AppCompatActivity() {
                 price = 250.0,
                 condition = "Good",
                 sellerName = "Engineering Quad",
-                imageUrls = emptyList()
+                imageUrls = emptyList(),
+                category = "Electronics"
             ),
             Product(
                 id = "5",
@@ -105,7 +151,8 @@ class MainActivity : AppCompatActivity() {
                 price = 450.0,
                 condition = "Excellent",
                 sellerName = "South Campus",
-                imageUrls = emptyList()
+                imageUrls = emptyList(),
+                category = "Furniture"
             )
         )
     }

@@ -124,14 +124,14 @@ class ReviewActivity : AppCompatActivity() {
         }
 
         // Determine buyer name (anonymous or real)
-        val currentUser = FirebaseAuth.getInstance().currentUser
-        val buyerName = if (isAnonymous) "Anonymous Student" else (currentUser?.email?.substringBefore("@") ?: "Student")
+        val profile = CurrentUser.get()
+        val buyerName = if (isAnonymous) "Anonymous Student" else profile.displayName
 
         val review = Review(
             productId = product.id,
             productTitle = product.title,
             sellerId = product.sellerId,
-            buyerId = currentUser?.uid ?: "guest",
+            buyerId = profile.uid ?: "guest",
             buyerName = buyerName,
             rating = selectedRating,
             comment = comment,

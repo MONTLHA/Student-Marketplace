@@ -110,16 +110,11 @@ class PaymentFragment : Fragment() {
         db.collection("orders")
             .add(newOrder)
             .addOnSuccessListener { docRef ->
-                val generatedOrderId = docRef.id
-                docRef.update("orderId", generatedOrderId)
-
                 // Update each product to "sold"
                 itemsSnapshot.forEach { cartItem ->
-                    if (cartItem.product.id.isNotBlank()) {
-                        db.collection("products")
-                            .document(cartItem.product.id)
-                            .update("status", "sold")
-                    }
+                    db.collection("products")
+                        .document(cartItem.product.id)
+                        .update("status", "sold")
                 }
 
                 // Clear the cart
@@ -128,15 +123,9 @@ class PaymentFragment : Fragment() {
                 // Show success
                 Toast.makeText(
                     requireContext(),
-                    "Order placed! Order #${generatedOrderId.takeLast(6).uppercase()}",
+                    "Order placed! Order #${docRef.id.takeLast(6)}",
                     Toast.LENGTH_LONG
                 ).show()
-
-                // Launch Order Details Cancellation activity with orderId
-                val intent = android.content.Intent(requireContext(), OrderDetailsCancellationActivity::class.java).apply {
-                    putExtra("ORDER_ID", generatedOrderId)
-                }
-                startActivity(intent)
 
                 // Close the whole checkout flow
                 requireActivity().finish()
