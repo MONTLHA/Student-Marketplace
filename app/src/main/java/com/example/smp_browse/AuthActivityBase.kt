@@ -13,7 +13,7 @@ open class AuthActivityBase : Activity() {
     protected val auth: FirebaseAuth by lazy {
         FirebaseAuth.getInstance()
     }
-
+//test commit
     protected fun showMessage(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
