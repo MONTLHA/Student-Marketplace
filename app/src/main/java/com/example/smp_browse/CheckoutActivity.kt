@@ -22,6 +22,8 @@ class CheckoutActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_checkout)
 
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.HOME)
+
         // Toolbar back button
         val toolbar = findViewById<MaterialToolbar>(R.id.checkoutToolbar)
         toolbar.setNavigationOnClickListener {

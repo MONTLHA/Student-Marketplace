@@ -22,7 +22,9 @@ class BottomNavigationActivity : AppCompatActivity() {
                     startActivity(intent)
                     true
                 }
-                R.id.navigation_categories -> {
+                R.id.navigation_order -> {
+                    val intent = Intent(this, OrderDetailsCancellationActivity::class.java)
+                    startActivity(intent)
                     true
                 }
                 R.id.navigation_sell -> {

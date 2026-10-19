@@ -20,9 +20,12 @@ class MainActivity : AppCompatActivity() {
         // Handle edge-to-edge padding if you enabled it
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
             insets
         }
+
+        // Setup Bottom Navigation Bar
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.HOME)
         android.util.Log.d("AUTH_DEBUG", "currentUser = ${com.google.firebase.auth.FirebaseAuth.getInstance().currentUser}")
         // 1. Find the RecyclerView
         val rvProducts = findViewById<RecyclerView>(R.id.rvProducts)
