@@ -67,6 +67,26 @@
             android:name=".RegisterActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".OrderDetailsCancellationActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".OrderHistoryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".MessagingActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".BottomNavigationActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
 
     </application>
 
