@@ -2,7 +2,7 @@ Student Marketplace is a native Android app prototype for browsing and purchasin
 
 ## Features
 
-- **Accounts:** Register with an institutional-style email address (`.edu`, `.ac.za`, or `.edu.za`), verify the email, sign in, reset a password, and update a password.
+- **Accounts:** Register with an institutional-style email address (.edu.za`), verify the email, sign in, reset a password, and update a password.
 - **Browse:** View a two-column product grid, search by product title or seller name, and filter by books, electronics, and furniture.
 - **Product details:** See a listing’s price, condition, description, seller, and reviews.
 - **Cart:** Add and remove listings, adjust quantities, and view a subtotal, a 1.5% platform fee, and a total. Prices are displayed in South African rand (`R`).
@@ -11,8 +11,6 @@ Student Marketplace is a native Android app prototype for browsing and purchasin
 - **Reviews:** Submit a 1–5 star rating and comment for a product, optionally anonymously. Reviews are stored in Firestore.
 
 ## Current implementation notes
-
-This repository is a prototype, not a complete production marketplace:
 
 - The browse catalog is currently five hard-coded sample products; it is not loaded from Firestore. Category filters and search operate on that sample list.
 - The cart is held in memory and is cleared when the app process ends.
