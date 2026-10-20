@@ -41,7 +41,7 @@
             android:name=".SalesReportActivity"
             android:exported="false" />
 
-<!-- testing for letago's test pull-->
+        <!-- testing for letago's test pull-->
 
         <activity
             android:name=".MainActivity"
@@ -110,9 +110,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-
     </application>
 
 </manifest>
-
-    <!--
