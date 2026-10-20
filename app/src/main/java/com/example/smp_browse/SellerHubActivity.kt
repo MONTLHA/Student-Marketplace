@@ -24,6 +24,23 @@ class SellerHubActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_seller_hub)
 
+        // Open the buyer browser
+        findViewById<Button>(R.id.btnBrowser).setOnClickListener {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+
+// Log out
+        findViewById<Button>(R.id.btnLogout).setOnClickListener {
+            auth.signOut()
+
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+            startActivity(intent)
+            finish()
+        }
+
         emptyText = findViewById(R.id.tvSellerEmpty)
         val recycler = findViewById<RecyclerView>(R.id.rvSellerProducts)
         adapter = SellerProductAdapter(emptyList())

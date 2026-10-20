@@ -36,7 +36,7 @@ class VerifyEmailActivity : AuthActivityBase() {
                 setBusy(false, progress, check, resend)
                 if (auth.currentUser?.isEmailVerified == true) {
                     showMessage("Email verified. You can now continue.")
-                    startActivity(Intent(this, MainActivity::class.java))
+                    startActivity(Intent(this, LoginActivity::class.java))
                     finish()
                 } else {
                     showMessage("Your email is not verified yet. Open the link in your inbox first.")
