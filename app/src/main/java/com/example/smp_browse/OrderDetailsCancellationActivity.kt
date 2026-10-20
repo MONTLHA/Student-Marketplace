@@ -11,8 +11,11 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.bumptech.glide.Glide
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -70,10 +73,10 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
 
         bindViews()
 
-        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.ACCOUNT)
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.ORDER)
 
         // Back button action
-        findViewById<LinearLayout>(R.id.btnBack).setOnClickListener {
+        findViewById<LinearLayout>(R.id.btnBack)?.setOnClickListener {
             finish()
         }
 
@@ -83,6 +86,9 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
         val orderId = currentOrderId
         if (!orderId.isNullOrEmpty()) {
             loadOrderFromFirestore(orderId)
+        } else {
+            // Load latest order placed by current user
+            loadLatestUserOrder()
         }
 
         // Cancel order action
@@ -149,8 +155,53 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
                 }
             }
             .addOnFailureListener {
-                // If offline or error, retained layout defaults are shown
+                loadLatestUserOrder()
             }
+    }
+
+    private fun loadLatestUserOrder() {
+        try {
+            val db = FirebaseFirestore.getInstance()
+            val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
+
+            val query = if (!currentUserId.isNullOrEmpty()) {
+                db.collection("orders")
+                    .whereEqualTo("buyerId", currentUserId)
+            } else {
+                db.collection("orders")
+            }
+
+            query.get()
+                .addOnSuccessListener { snapshot ->
+                    if (snapshot != null && !snapshot.isEmpty) {
+                        // Find latest order by timestamp
+                        var latestDoc = snapshot.documents[0]
+                        var latestOrder = latestDoc.toObject(Order::class.java)
+
+                        for (doc in snapshot.documents) {
+                            val candidate = doc.toObject(Order::class.java)
+                            if (candidate != null && latestOrder != null) {
+                                if (candidate.timestamp > latestOrder.timestamp) {
+                                    latestDoc = doc
+                                    latestOrder = candidate
+                                }
+                            }
+                        }
+
+                        if (latestOrder != null) {
+                            val finalOrderId = if (latestOrder.orderId.isBlank()) latestDoc.id else latestOrder.orderId
+                            currentOrderId = finalOrderId
+                            currentOrder = latestOrder
+                            populateOrderDetails(finalOrderId, latestOrder)
+                        }
+                    }
+                }
+                .addOnFailureListener {
+                    // Retain layout defaults if offline or error
+                }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     private fun populateOrderDetails(orderId: String, order: Order) {
@@ -175,21 +226,52 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
 
         if (items.isNotEmpty()) {
             val item1 = items[0]
-            tvItem1Title.text = item1.product.title
+            val title1 = item1.product.title.ifEmpty { "Product Item" }
+            tvItem1Title.text = title1
             tvItem1Condition.text = "Condition: ${item1.product.condition.ifEmpty { "Good" }}"
             tvItem1Seller.text = "Seller: ${item1.product.sellerName.ifEmpty { "Verified Student" }}"
             tvItem1Qty.text = "Qty: ${item1.quantity}"
             tvItem1Price.text = "R%.2f".format(item1.product.price)
 
+            // Load product image thumbnail
+            if (item1.product.imageUrls.isNotEmpty()) {
+                Glide.with(this)
+                    .load(item1.product.imageUrls[0])
+                    .placeholder(R.drawable.img_textbook)
+                    .into(ivItem1Image)
+            } else if (title1.contains("Algebra", ignoreCase = true) || title1.contains("Linear", ignoreCase = true)) {
+                ivItem1Image.setImageResource(R.drawable.img_linear_algebra)
+            } else if (title1.contains("Calculator", ignoreCase = true) || title1.contains("TI-84", ignoreCase = true)) {
+                ivItem1Image.setImageResource(R.drawable.img_calculator)
+            } else if (title1.contains("Biology", ignoreCase = true) || title1.contains("Bundle", ignoreCase = true)) {
+                ivItem1Image.setImageResource(R.drawable.img_biology_bundle)
+            } else {
+                ivItem1Image.setImageResource(R.drawable.img_textbook)
+            }
+
             if (items.size > 1) {
                 llItem2Row.visibility = View.VISIBLE
                 itemDivider.visibility = View.VISIBLE
                 val item2 = items[1]
-                tvItem2Title.text = item2.product.title
+                val title2 = item2.product.title.ifEmpty { "Product Item" }
+                tvItem2Title.text = title2
                 tvItem2Condition.text = "Condition: ${item2.product.condition.ifEmpty { "Good" }}"
                 tvItem2Seller.text = "Seller: ${item2.product.sellerName.ifEmpty { "Verified Student" }}"
                 tvItem2Qty.text = "Qty: ${item2.quantity}"
                 tvItem2Price.text = "R%.2f".format(item2.product.price)
+
+                if (item2.product.imageUrls.isNotEmpty()) {
+                    Glide.with(this)
+                        .load(item2.product.imageUrls[0])
+                        .placeholder(R.drawable.img_calculator)
+                        .into(ivItem2Image)
+                } else if (title2.contains("Calculator", ignoreCase = true) || title2.contains("TI-84", ignoreCase = true)) {
+                    ivItem2Image.setImageResource(R.drawable.img_calculator)
+                } else if (title2.contains("Algebra", ignoreCase = true) || title2.contains("Linear", ignoreCase = true)) {
+                    ivItem2Image.setImageResource(R.drawable.img_linear_algebra)
+                } else {
+                    ivItem2Image.setImageResource(R.drawable.img_textbook)
+                }
             } else {
                 llItem2Row.visibility = View.GONE
                 itemDivider.visibility = View.GONE
