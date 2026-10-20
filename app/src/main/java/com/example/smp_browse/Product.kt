@@ -8,10 +8,13 @@ data class Product(
     val title: String = "",
     val description: String = "",
     val price: Double = 0.0,
-    val category: String = "",     // <-- ADD THIS if not present
+    val category: String = "",
+    val stockQuantity: Int = 0,
+    val createdAt: Long = System.currentTimeMillis(),
     val condition: String = "",
     val imageUrls: List<String> = emptyList(),
     val sellerId: String = "",
     val sellerName: String = "",
     val status: String = "available"
 ) : java.io.Serializable
+// test

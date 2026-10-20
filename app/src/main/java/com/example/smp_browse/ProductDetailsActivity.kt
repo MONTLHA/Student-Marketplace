@@ -18,6 +18,8 @@ class ProductDetailsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_product_details)
 
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.HOME)
+
         // 1. Get the Product object from the Intent
         val product = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             intent.getSerializableExtra("EXTRA_PRODUCT", Product::class.java)
@@ -31,7 +33,7 @@ class ProductDetailsActivity : AppCompatActivity() {
             finish()
             return
         }
-
+//test
         // 2. Find all the views
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         val ivDetailImage = findViewById<ImageView>(R.id.ivDetailImage)

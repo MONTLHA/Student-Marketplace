@@ -1,3 +1,28 @@
 <resources>
     <string name="app_name">SMP_browse</string>
+
+    <string name="role_buyer">Buyer</string>
+    <string name="role_seller">Seller</string>
+    <string name="choose_account_type">Choose account type</string>
+    <string name="role_selection_message">Select how you want to use StudentMarketPlace.</string>
+    <string name="select_role_error">Please select Buyer or Seller.</string>
+
+    <string-array name="product_categories">
+        <item>Books</item>
+        <item>Electronics</item>
+        <item>Furniture</item>
+        <item>Other</item>
+    </string-array>
+
+    <string name="default_web_client_id">480132794730-6s5pjndgdu0m086i7i1v1fkmfapbs4kv.apps.googleusercontent.com</string>
+
+    <string-array name="product_conditions">
+        <item>New</item>
+        <item>Like New</item>
+        <item>Good</item>
+        <item>Fair</item>
+    </string-array>
+
 </resources>
+
+    <!--

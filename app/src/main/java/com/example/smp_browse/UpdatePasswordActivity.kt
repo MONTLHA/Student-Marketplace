@@ -12,7 +12,7 @@ class UpdatePasswordActivity : AuthActivityBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_update_password)
-
+//test
         val currentPassword = findViewById<EditText>(R.id.etCurrentPassword)
         val newPassword = findViewById<EditText>(R.id.etNewPassword)
         val confirmPassword = findViewById<EditText>(R.id.etConfirmNewPassword)

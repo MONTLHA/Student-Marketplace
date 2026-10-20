@@ -8,8 +8,14 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.RadioGroup
+import com.google.firebase.firestore.FirebaseFirestore
 
 class RegisterActivity : AuthActivityBase() {
+
+    private val db by lazy {
+        FirebaseFirestore.getInstance()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,10 +27,10 @@ class RegisterActivity : AuthActivityBase() {
         val register = findViewById<Button>(R.id.btnRegister)
         val loginLink = findViewById<TextView>(R.id.tvGoToLogin)
         val progress = findViewById<ProgressBar>(R.id.pbRegister)
+        val roleGroup = findViewById<RadioGroup>(R.id.rgAccountRole)
 
-        findViewById<TextView>(R.id.tvRegisterBack).setOnClickListener {
-            finish()
-        }
+        findViewById<TextView>(R.id.tvRegisterBack)
+            .setOnClickListener { finish() }
 
         loginLink.setOnClickListener {
             openScreen(LoginActivity::class.java)
@@ -34,6 +40,12 @@ class RegisterActivity : AuthActivityBase() {
             val name = fullName.text.toString().trim()
             val emailText = email.text.toString().trim()
             val passwordText = password.text.toString()
+
+            val role = when (roleGroup.checkedRadioButtonId) {
+                R.id.rbBuyer -> "buyer"
+                R.id.rbSeller -> "seller"
+                else -> ""
+            }
 
             when {
                 name.isBlank() ->
@@ -48,8 +60,11 @@ class RegisterActivity : AuthActivityBase() {
                 passwordText.length < 6 ->
                     password.error = "Use at least 6 characters"
 
+                role.isBlank() ->
+                    showMessage("Select Buyer or Seller")
+//test
                 else -> createAccount(
-                    name, emailText, passwordText,
+                    name, emailText, passwordText, role,
                     register, progress, fullName, email, password
                 )
             }
@@ -60,13 +75,15 @@ class RegisterActivity : AuthActivityBase() {
         val domain = email.substringAfterLast('@', "").lowercase()
         return domain.endsWith(".edu") ||
                 domain.endsWith(".ac.za") ||
-                domain.endsWith(".edu.za")
+                domain.endsWith(".edu.za") ||
+                domain.endsWith(".com")
     }
 
     private fun createAccount(
         name: String,
         email: String,
         password: String,
+        role: String,
         button: Button,
         progress: ProgressBar,
         fullName: EditText,
@@ -79,10 +96,8 @@ class RegisterActivity : AuthActivityBase() {
             .addOnCompleteListener(this) { task ->
 
                 if (!task.isSuccessful) {
-                    setBusy(
-                        false, progress, button,
-                        fullName, emailField, passwordField
-                    )
+                    setBusy(false, progress, button,
+                        fullName, emailField, passwordField)
                     showMessage(friendlyAuthError(task.exception?.message))
                     return@addOnCompleteListener
                 }
@@ -90,33 +105,52 @@ class RegisterActivity : AuthActivityBase() {
                 val user = auth.currentUser
 
                 if (user == null) {
-                    setBusy(
-                        false, progress, button,
-                        fullName, emailField, passwordField
-                    )
-                    showMessage("Account created, but could not retrieve the user.")
+                    setBusy(false, progress, button,
+                        fullName, emailField, passwordField)
+                    showMessage("Account created, but user details could not be retrieved.")
                     return@addOnCompleteListener
                 }
 
-                user.sendEmailVerification()
-                    .addOnCompleteListener(this) { verificationTask ->
+                val userData = hashMapOf(
+                    "uid" to user.uid,
+                    "fullName" to name,
+                    "email" to email,
+                    "role" to role
+                )
 
-                        setBusy(
-                            false, progress, button,
-                            fullName, emailField, passwordField
+                db.collection("users")
+                    .document(user.uid)
+                    .set(userData)
+                    .addOnSuccessListener {
+
+                        user.sendEmailVerification()
+                            .addOnCompleteListener(this) { verificationTask ->
+
+                                setBusy(false, progress, button,
+                                    fullName, emailField, passwordField)
+
+                                if (!verificationTask.isSuccessful) {
+                                    showMessage(
+                                        "Your account and role were saved, " +
+                                                "but the verification email could not be sent."
+                                    )
+                                }
+
+                                startActivity(
+                                    Intent(this, VerifyEmailActivity::class.java)
+                                        .putExtra("user_name", name)
+                                )
+                                finish()
+                            }
+                    }
+                    .addOnFailureListener { error ->
+                        setBusy(false, progress, button,
+                            fullName, emailField, passwordField)
+
+                        showMessage(
+                            "Account created, but saving your role failed: " +
+                                    (error.message ?: "Unknown error")
                         )
-
-                        if (!verificationTask.isSuccessful) {
-                            showMessage(
-                                "Account created, but the verification email could not be sent. Try resending it."
-                            )
-                        }
-
-                        startActivity(
-                            Intent(this, VerifyEmailActivity::class.java)
-                                .putExtra("user_name", name)
-                        )
-                        finish()
                     }
             }
     }

@@ -35,6 +35,8 @@ class ReviewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_review)
 
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.HOME)
+
         // Get the product from Intent
         val product = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             intent.getSerializableExtra("EXTRA_PRODUCT", Product::class.java)
