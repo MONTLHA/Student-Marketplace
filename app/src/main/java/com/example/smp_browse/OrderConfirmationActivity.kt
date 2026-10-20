@@ -3,6 +3,7 @@ package com.example.smp_browse
 import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 
@@ -38,11 +39,12 @@ class OrderConfirmationActivity : AppCompatActivity() {
             startActivity(intent)
             finish()
         }
-    }
 
-    // Disable the system back button so users must press "Continue Shopping"
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-    // Do nothing — prevents accidental navigation back into the checkout flow
+        // Block the system back button — user must press "Continue Shopping"
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Do nothing — prevents accidental navigation back into checkout
+            }
+        })
     }
 }
