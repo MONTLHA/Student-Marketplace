@@ -11,7 +11,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.firestore.FirebaseFirestore
-
+import android.widget.Button
+import android.content.Intent
 class MainActivity : AppCompatActivity() {
 
     // Products fetched from Firestore
@@ -34,7 +35,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Debug log
-        android.util.Log.d("AUTH_DEBUG", "currentUser = ${com.google.firebase.auth.FirebaseAuth.getInstance().currentUser}")
+        android.util.Log.d(
+            "AUTH_DEBUG",
+            "currentUser = ${com.google.firebase.auth.FirebaseAuth.getInstance().currentUser}"
+        )
 
         // 1. Find views
         val rvProducts = findViewById<RecyclerView>(R.id.rvProducts)
@@ -56,7 +60,11 @@ class MainActivity : AppCompatActivity() {
             .whereEqualTo("status", "available")
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    android.util.Log.e("FirestoreProducts", "Error loading: ${error.message}", error)
+                    android.util.Log.e(
+                        "FirestoreProducts",
+                        "Error loading: ${error.message}",
+                        error
+                    )
                     return@addSnapshotListener
                 }
 
@@ -81,6 +89,7 @@ class MainActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 applyFilters()
             }
+
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
 
@@ -90,41 +99,54 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 6. Cart button click
-        val cardCartButton = findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardCartButton)
+        val cardCartButton =
+            findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardCartButton)
         cardCartButton.setOnClickListener {
             startActivity(android.content.Intent(this, CartActivity::class.java))
         }
+
+        // Seller Hub button
+        findViewById<Button>(R.id.btnSellerHub).setOnClickListener {
+            startActivity(
+                Intent(this, SellerHubActivity::class.java)
+            )
+        }
     }
 
-    /**
-     * Applies both the category chip filter and the search query,
-     * then updates the adapter.
-     */
-    private fun applyFilters() {
-        val checkedId = chipGroup.checkedChipId
-        val query = etSearch.text?.toString()?.trim()?.lowercase() ?: ""
+        /**
+         * Applies both the category chip filter and the search query,
+         * then updates the adapter.
+         */
+        private fun applyFilters() {
+            val checkedId = chipGroup.checkedChipId
+            val query = etSearch.text?.toString()?.trim()?.lowercase() ?: ""
 
-        val filtered = allProducts.filter { product ->
-            val matchesCategory = when (checkedId) {
-                R.id.chipBooks -> product.category.equals("Books", ignoreCase = true)
-                R.id.chipElectronics -> product.category.equals("Electronics", ignoreCase = true)
-                R.id.chipFurniture -> product.category.equals("Furniture", ignoreCase = true)
-                else -> true
+            val filtered = allProducts.filter { product ->
+                val matchesCategory = when (checkedId) {
+                    R.id.chipBooks -> product.category.equals("Books", ignoreCase = true)
+                    R.id.chipElectronics -> product.category.equals(
+                        "Electronics",
+                        ignoreCase = true
+                    )
+
+                    R.id.chipFurniture -> product.category.equals("Furniture", ignoreCase = true)
+                    else -> true
+                }
+                val matchesSearch = query.isEmpty() ||
+                        product.title.lowercase().contains(query) ||
+                        product.sellerName.lowercase().contains(query)
+                matchesCategory && matchesSearch
             }
-            val matchesSearch = query.isEmpty() ||
-                    product.title.lowercase().contains(query) ||
-                    product.sellerName.lowercase().contains(query)
-            matchesCategory && matchesSearch
+
+            adapter.updateList(filtered)
         }
 
-        adapter.updateList(filtered)
+        override fun onResume() {
+            super.onResume()
+            val tvCartBadge = findViewById<TextView>(R.id.tvCartBadge)
+            val count = CartManager.getItemCount()
+            tvCartBadge.text = count.toString()
+            tvCartBadge.visibility =
+                if (count == 0) android.view.View.GONE else android.view.View.VISIBLE
+        }
     }
-
-    override fun onResume() {
-        super.onResume()
-        val tvCartBadge = findViewById<TextView>(R.id.tvCartBadge)
-        val count = CartManager.getItemCount()
-        tvCartBadge.text = count.toString()
-        tvCartBadge.visibility = if (count == 0) android.view.View.GONE else android.view.View.VISIBLE
-    }
-}

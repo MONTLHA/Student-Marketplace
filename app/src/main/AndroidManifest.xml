@@ -23,6 +23,24 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--Testing for Luzuko's sell feature stuff-->
+        <activity
+            android:name=".CreateListingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".SellerHubActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".InventoryReportActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".SalesReportActivity"
+            android:exported="false" />
+
 <!-- testing for letago's test pull-->
 
         <activity

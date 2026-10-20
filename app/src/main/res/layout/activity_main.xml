@@ -63,6 +63,22 @@
         </FrameLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSellerHub"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_marginEnd="8dp"
+        android:text="Seller Hub"
+        android:textAllCaps="false"
+        android:textSize="13sp"
+        android:textColor="#267344"
+        app:backgroundTint="#E8F5E9"
+        app:cornerRadius="12dp"
+        app:elevation="0dp"
+        app:layout_constraintEnd_toStartOf="@id/cardCartButton"
+        app:layout_constraintTop_toTopOf="@id/cardCartButton"
+        app:layout_constraintBottom_toBottomOf="@id/cardCartButton" />
+
     <!-- Search bar -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilSearch"
