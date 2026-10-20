@@ -1,15 +1,17 @@
 package com.example.smp_browse
 
-import com.bumptech.glide.Glide
+import android.content.Intent
 import android.os.Bundle
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.google.firebase.firestore.FirebaseFirestore
 
 class ProductDetailsActivity : AppCompatActivity() {
@@ -33,7 +35,7 @@ class ProductDetailsActivity : AppCompatActivity() {
             finish()
             return
         }
-//test
+
         // 2. Find all the views
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         val ivDetailImage = findViewById<ImageView>(R.id.ivDetailImage)
@@ -43,14 +45,15 @@ class ProductDetailsActivity : AppCompatActivity() {
         val tvDetailDescription = findViewById<TextView>(R.id.tvDetailDescription)
         val tvDetailSellerName = findViewById<TextView>(R.id.tvDetailSellerName)
         val fabAddToCart = findViewById<ExtendedFloatingActionButton>(R.id.fabAddToCart)
-        val btnLeaveReview = findViewById<com.google.android.material.button.MaterialButton>(R.id.btnLeaveReview)
+        val btnMessageSeller = findViewById<MaterialButton>(R.id.btnMessageSeller)
+        val btnLeaveReview = findViewById<MaterialButton>(R.id.btnLeaveReview)
 
         // 3. Populate the UI with the product data
         tvDetailTitle.text = product.title
         tvDetailPrice.text = "R${product.price}"
         tvDetailCondition.text = product.condition
         tvDetailDescription.text = product.description.ifEmpty { "No description provided." }
-        tvDetailSellerName.text = product.sellerName
+        tvDetailSellerName.text = product.sellerName.ifEmpty { "Verified Student" }
 
         val imageUrl = product.imageUrls.firstOrNull()
             ?: "https://picsum.photos/seed/${product.id}/800/600"
@@ -62,7 +65,7 @@ class ProductDetailsActivity : AppCompatActivity() {
 
         // 4. Handle the back button
         toolbar.setNavigationOnClickListener {
-            finish() // Closes this activity and returns to MainActivity
+            finish()
         }
 
         // 5. Handle the "Add to Cart" button
@@ -71,8 +74,18 @@ class ProductDetailsActivity : AppCompatActivity() {
             Toast.makeText(this, "${product.title} added to cart!", Toast.LENGTH_SHORT).show()
         }
 
+        // 6. Handle "Message Seller" button
+        btnMessageSeller?.setOnClickListener {
+            val messagingIntent = Intent(this, MessagingActivity::class.java).apply {
+                putExtra("EXTRA_PRODUCT", product)
+                putExtra("EXTRA_SELLER_ID", product.sellerId)
+                putExtra("EXTRA_SELLER_NAME", product.sellerName)
+            }
+            startActivity(messagingIntent)
+        }
+
         btnLeaveReview.setOnClickListener {
-            val reviewIntent = android.content.Intent(this, ReviewActivity::class.java)
+            val reviewIntent = Intent(this, ReviewActivity::class.java)
             reviewIntent.putExtra("EXTRA_PRODUCT", product)
             startActivity(reviewIntent)
         }
@@ -90,8 +103,6 @@ class ProductDetailsActivity : AppCompatActivity() {
             .orderBy("timestamp", com.google.firebase.firestore.Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
-                    // Most likely cause: missing Firestore index for this query.
-                    // The console will print a link to create it automatically.
                     android.util.Log.e("ReviewsQuery", "Failed: ${error.message}")
                     return@addSnapshotListener
                 }
@@ -103,7 +114,6 @@ class ProductDetailsActivity : AppCompatActivity() {
                     return@addSnapshotListener
                 }
 
-                // Convert documents to Review objects
                 val reviews = snapshot.documents.mapNotNull { doc ->
                     doc.toObject(Review::class.java)
                 }
@@ -112,7 +122,6 @@ class ProductDetailsActivity : AppCompatActivity() {
                 rvReviews.visibility = android.view.View.VISIBLE
                 rvReviews.adapter = ReviewAdapter(reviews)
 
-                // Summary: average rating + count
                 val avg = reviews.map { it.rating }.average()
                 tvReviewSummary.text = "⭐ %.1f (%d)".format(avg, reviews.size)
             }
