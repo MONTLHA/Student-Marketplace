@@ -18,6 +18,8 @@ class ProductDetailsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_product_details)
 
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.HOME)
+
         // 1. Get the Product object from the Intent
         val product = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             intent.getSerializableExtra("EXTRA_PRODUCT", Product::class.java)

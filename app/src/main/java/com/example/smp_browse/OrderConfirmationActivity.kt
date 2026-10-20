@@ -12,6 +12,8 @@ class OrderConfirmationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_order_confirmation)
 
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.ACCOUNT)
+
         // Read the order info passed via Intent
         val orderId = intent.getStringExtra("EXTRA_ORDER_ID") ?: "000000"
         val orderTotal = intent.getDoubleExtra("EXTRA_ORDER_TOTAL", 0.0)

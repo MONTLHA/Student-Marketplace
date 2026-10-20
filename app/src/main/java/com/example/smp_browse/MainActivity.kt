@@ -1,6 +1,9 @@
+
 package com.example.smp_browse
 
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Button
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -11,14 +14,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.firestore.FirebaseFirestore
-import android.widget.Button
-import android.content.Intent
+
 class MainActivity : AppCompatActivity() {
 
-    // Products fetched from Firestore
     private var allProducts: List<Product> = emptyList()
-
-    // UI references we need to access from multiple methods
     private lateinit var adapter: ProductAdapter
     private lateinit var chipGroup: ChipGroup
     private lateinit var etSearch: TextInputEditText
@@ -30,31 +29,34 @@ class MainActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
             insets
         }
 
-        // Debug log
         android.util.Log.d(
             "AUTH_DEBUG",
             "currentUser = ${com.google.firebase.auth.FirebaseAuth.getInstance().currentUser}"
         )
 
-        // 1. Find views
         val rvProducts = findViewById<RecyclerView>(R.id.rvProducts)
         chipGroup = findViewById(R.id.chipGroupCategories)
         etSearch = findViewById(R.id.etSearch)
 
-        // 2. Set up the adapter
-        adapter = ProductAdapter(allProducts) { selectedProduct ->
-            val intent = android.content.Intent(this, ProductDetailsActivity::class.java)
+        adapter = ProductAdapter(emptyList()) { selectedProduct ->
+            val intent = Intent(this, ProductDetailsActivity::class.java)
             intent.putExtra("EXTRA_PRODUCT", selectedProduct)
             startActivity(intent)
         }
+
         rvProducts.layoutManager = GridLayoutManager(this, 2)
         rvProducts.adapter = adapter
 
-        // 3. Load products from Firestore (real-time listener)
+        // Load available products from Firestore.
         FirebaseFirestore.getInstance()
             .collection("products")
             .whereEqualTo("status", "available")
@@ -72,81 +74,89 @@ class MainActivity : AppCompatActivity() {
                     try {
                         doc.toObject(Product::class.java)?.copy(id = doc.id)
                     } catch (e: Exception) {
-                        android.util.Log.e("FirestoreProducts", "Failed to parse: ${doc.id}", e)
+                        android.util.Log.e(
+                            "FirestoreProducts",
+                            "Failed to parse: ${doc.id}",
+                            e
+                        )
                         null
                     }
                 } ?: emptyList()
 
-                android.util.Log.d("FirestoreProducts", "Loaded ${allProducts.size} products")
+                android.util.Log.d(
+                    "FirestoreProducts",
+                    "Loaded ${allProducts.size} products"
+                )
 
-                // Refresh UI with current search + filter applied
                 applyFilters()
             }
 
-        // 4. Search bar listener
+        // Search listener.
         etSearch.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            override fun beforeTextChanged(
+                s: CharSequence?, start: Int, count: Int, after: Int
+            ) {}
+
+            override fun onTextChanged(
+                s: CharSequence?, start: Int, before: Int, count: Int
+            ) {
                 applyFilters()
             }
 
             override fun afterTextChanged(s: android.text.Editable?) {}
         })
 
-        // 5. Chip filter listener
+        // Category filter listener.
         chipGroup.setOnCheckedStateChangeListener { _, _ ->
             applyFilters()
         }
 
-        // 6. Cart button click
-        val cardCartButton =
-            findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardCartButton)
-        cardCartButton.setOnClickListener {
-            startActivity(android.content.Intent(this, CartActivity::class.java))
+        // Cart button.
+        findViewById<com.google.android.material.card.MaterialCardView>(
+            R.id.cardCartButton
+        ).setOnClickListener {
+            startActivity(Intent(this, CartActivity::class.java))
         }
 
-        // Seller Hub button
+        // Seller Hub button.
         findViewById<Button>(R.id.btnSellerHub).setOnClickListener {
-            startActivity(
-                Intent(this, SellerHubActivity::class.java)
-            )
+            startActivity(Intent(this, SellerHubActivity::class.java))
         }
     }
 
-        /**
-         * Applies both the category chip filter and the search query,
-         * then updates the adapter.
-         */
-        private fun applyFilters() {
-            val checkedId = chipGroup.checkedChipId
-            val query = etSearch.text?.toString()?.trim()?.lowercase() ?: ""
+    private fun applyFilters() {
+        val checkedId = chipGroup.checkedChipId
+        val query = etSearch.text?.toString()?.trim()?.lowercase() ?: ""
 
-            val filtered = allProducts.filter { product ->
-                val matchesCategory = when (checkedId) {
-                    R.id.chipBooks -> product.category.equals("Books", ignoreCase = true)
-                    R.id.chipElectronics -> product.category.equals(
-                        "Electronics",
-                        ignoreCase = true
-                    )
-
-                    R.id.chipFurniture -> product.category.equals("Furniture", ignoreCase = true)
-                    else -> true
-                }
-                val matchesSearch = query.isEmpty() ||
-                        product.title.lowercase().contains(query) ||
-                        product.sellerName.lowercase().contains(query)
-                matchesCategory && matchesSearch
+        val filtered = allProducts.filter { product ->
+            val matchesCategory = when (checkedId) {
+                R.id.chipBooks -> product.category.equals("Books", ignoreCase = true)
+                R.id.chipElectronics ->
+                    product.category.equals("Electronics", ignoreCase = true)
+                R.id.chipFurniture ->
+                    product.category.equals("Furniture", ignoreCase = true)
+                else -> true
             }
 
-            adapter.updateList(filtered)
+            val matchesSearch = query.isEmpty() ||
+                product.title.lowercase().contains(query) ||
+                product.sellerName.lowercase().contains(query)
+
+            matchesCategory && matchesSearch
         }
 
-        override fun onResume() {
-            super.onResume()
-            val tvCartBadge = findViewById<TextView>(R.id.tvCartBadge)
-            val count = CartManager.getItemCount()
-            tvCartBadge.text = count.toString()
-            tvCartBadge.visibility =
-                if (count == 0) android.view.View.GONE else android.view.View.VISIBLE
-        }
+        adapter.updateList(filtered)
     }
+
+    override fun onResume() {
+        super.onResume()
+
+        val tvCartBadge = findViewById<TextView>(R.id.tvCartBadge)
+        val count = CartManager.getItemCount()
+
+        tvCartBadge.text = count.toString()
+        tvCartBadge.visibility =
+            if (count == 0) android.view.View.GONE
+            else android.view.View.VISIBLE
+    }
+}

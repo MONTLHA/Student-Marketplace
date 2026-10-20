@@ -23,6 +23,8 @@ class CartActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_cart)
 
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.HOME)
+
         // 1. Find views
         val toolbar = findViewById<MaterialToolbar>(R.id.cartToolbar)
         rvCartItems = findViewById(R.id.rvCartItems)
