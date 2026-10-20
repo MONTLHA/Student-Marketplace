@@ -76,7 +76,7 @@ class MainActivity : AppCompatActivity() {
                         null
                     }
                 } ?: emptyList()
-
+//pushing
                 android.util.Log.d("FirestoreProducts", "Loaded ${allProducts.size} products")
 
                 // Refresh UI with current search + filter applied

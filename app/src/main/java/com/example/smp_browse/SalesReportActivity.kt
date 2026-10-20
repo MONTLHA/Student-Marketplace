@@ -23,7 +23,7 @@ class SalesReportActivity : AppCompatActivity() {
             summary.text = "Please sign in to view your sales."
             return
         }
-
+//test
         FirebaseFirestore.getInstance()
             .collection("orders")
             .get()

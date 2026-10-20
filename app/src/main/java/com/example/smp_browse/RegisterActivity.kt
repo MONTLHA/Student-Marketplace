@@ -62,7 +62,7 @@ class RegisterActivity : AuthActivityBase() {
 
                 role.isBlank() ->
                     showMessage("Select Buyer or Seller")
-
+//test
                 else -> createAccount(
                     name, emailText, passwordText, role,
                     register, progress, fullName, email, password

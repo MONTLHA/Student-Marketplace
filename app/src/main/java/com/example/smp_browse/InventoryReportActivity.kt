@@ -15,7 +15,7 @@ class InventoryReportActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_inventory_report)
-
+// test
         val summary = findViewById<TextView>(R.id.tvInventorySummary)
         val adapter = SellerProductAdapter(emptyList())
         val recycler = findViewById<RecyclerView>(R.id.rvInventoryProducts)

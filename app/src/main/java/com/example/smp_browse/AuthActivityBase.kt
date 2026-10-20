@@ -17,7 +17,7 @@ open class AuthActivityBase : Activity() {
     protected fun showMessage(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
-
+//test
     protected fun setBusy(
         busy: Boolean,
         progress: ProgressBar?,

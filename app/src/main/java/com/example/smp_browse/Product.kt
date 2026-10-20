@@ -17,3 +17,4 @@ data class Product(
     val sellerName: String = "",
     val status: String = "available"
 ) : java.io.Serializable
+// test

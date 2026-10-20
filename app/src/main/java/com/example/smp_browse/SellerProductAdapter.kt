@@ -11,7 +11,7 @@ import java.util.Locale
 class SellerProductAdapter(
     private var products: List<Product>
 ) : RecyclerView.Adapter<SellerProductAdapter.ProductViewHolder>() {
-
+//test
     class ProductViewHolder(view: View) :
         RecyclerView.ViewHolder(view) {
         val title: TextView =

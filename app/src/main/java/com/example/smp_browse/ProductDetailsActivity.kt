@@ -33,7 +33,7 @@ class ProductDetailsActivity : AppCompatActivity() {
             finish()
             return
         }
-
+//test
         // 2. Find all the views
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         val ivDetailImage = findViewById<ImageView>(R.id.ivDetailImage)

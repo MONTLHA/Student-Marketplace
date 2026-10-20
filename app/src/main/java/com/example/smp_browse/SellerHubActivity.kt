@@ -19,7 +19,7 @@ class SellerHubActivity : AppCompatActivity() {
     private val auth by lazy { FirebaseAuth.getInstance() }
     private lateinit var adapter: SellerProductAdapter
     private lateinit var emptyText: TextView
-
+// lets push
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_seller_hub)

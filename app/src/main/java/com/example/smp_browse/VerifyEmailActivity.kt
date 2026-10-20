@@ -22,7 +22,7 @@ class VerifyEmailActivity : AuthActivityBase() {
             openScreen(LoginActivity::class.java)
             finish()
         }
-
+//test
         check.setOnClickListener {
             val user = auth.currentUser
             if (user == null) {
