@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
 import com.bumptech.glide.Glide
@@ -71,6 +72,16 @@ class MessagingActivity : AppCompatActivity() {
         bindViews()
         BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.MESSAGE)
 
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (chatScreen.visibility == View.VISIBLE) {
+                    showInbox()
+                } else {
+                    finish()
+                }
+            }
+        })
+
         findViewById<ImageView>(R.id.btnBack).setOnClickListener {
             showInbox()
         }
@@ -91,14 +102,6 @@ class MessagingActivity : AppCompatActivity() {
             !orderId.isNullOrBlank() -> loadOrderConversation(orderId)
             product != null -> startProductConversation(product)
             else -> loadInbox()
-        }
-    }
-
-    override fun onBackPressed() {
-        if (chatScreen.visibility == View.VISIBLE) {
-            showInbox()
-        } else {
-            super.onBackPressed()
         }
     }
 
@@ -276,7 +279,8 @@ class MessagingActivity : AppCompatActivity() {
             id = productId,
             title = title,
             price = document.getDouble("productPrice") ?: 0.0,
-            imageUrls = document.get("productImageUrls") as? List<String> ?: emptyList(),
+            imageUrls = (document.get("productImageUrls") as? List<*>)?.filterIsInstance<String>()
+                ?: emptyList(),
             sellerId = document.getString("productSellerId").orEmpty(),
             sellerName = document.getString("productSellerName").orEmpty()
         )
