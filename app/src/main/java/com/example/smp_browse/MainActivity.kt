@@ -1,4 +1,3 @@
-
 package com.example.smp_browse
 
 import android.content.Intent
@@ -33,10 +32,12 @@ class MainActivity : AppCompatActivity() {
                 systemBars.left,
                 systemBars.top,
                 systemBars.right,
-                systemBars.bottom
+                0
             )
             insets
         }
+
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.HOME)
 
         android.util.Log.d(
             "AUTH_DEBUG",
@@ -114,12 +115,12 @@ class MainActivity : AppCompatActivity() {
         // Cart button.
         findViewById<com.google.android.material.card.MaterialCardView>(
             R.id.cardCartButton
-        ).setOnClickListener {
+        )?.setOnClickListener {
             startActivity(Intent(this, CartActivity::class.java))
         }
 
-        // Seller Hub button.
-        findViewById<Button>(R.id.btnSellerHub).setOnClickListener {
+        // Seller Hub button (if present in layout)
+        findViewById<Button>(R.id.btnSellerHub)?.setOnClickListener {
             startActivity(Intent(this, SellerHubActivity::class.java))
         }
     }
@@ -152,11 +153,12 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
 
         val tvCartBadge = findViewById<TextView>(R.id.tvCartBadge)
-        val count = CartManager.getItemCount()
-
-        tvCartBadge.text = count.toString()
-        tvCartBadge.visibility =
-            if (count == 0) android.view.View.GONE
-            else android.view.View.VISIBLE
+        if (tvCartBadge != null) {
+            val count = CartManager.getItemCount()
+            tvCartBadge.text = count.toString()
+            tvCartBadge.visibility =
+                if (count == 0) android.view.View.GONE
+                else android.view.View.VISIBLE
+        }
     }
 }

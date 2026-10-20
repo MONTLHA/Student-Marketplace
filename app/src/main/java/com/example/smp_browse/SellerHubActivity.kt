@@ -24,6 +24,8 @@ class SellerHubActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_seller_hub)
 
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.SELL)
+
         emptyText = findViewById(R.id.tvSellerEmpty)
         val recycler = findViewById<RecyclerView>(R.id.rvSellerProducts)
         adapter = SellerProductAdapter(emptyList())
