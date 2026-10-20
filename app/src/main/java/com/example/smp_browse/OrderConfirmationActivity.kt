@@ -43,6 +43,6 @@ class OrderConfirmationActivity : AppCompatActivity() {
     // Disable the system back button so users must press "Continue Shopping"
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        // Do nothing — prevents accidental navigation back into the checkout flow
+    // Do nothing — prevents accidental navigation back into the checkout flow
     }
 }

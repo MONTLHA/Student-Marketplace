@@ -64,14 +64,13 @@ class MainActivity : AppCompatActivity() {
                     try {
                         doc.toObject(Product::class.java)?.copy(id = doc.id)
                     } catch (e: Exception) {
-                        android.util.Log.e("FirestoreProducts", "Failed to parse: ${doc.id}", e)
+                        android.util.Log.e("FirestoreProducts", "Failed to parse ${doc.id}", e)
                         null
                     }
                 } ?: emptyList()
 
                 android.util.Log.d("FirestoreProducts", "Loaded ${allProducts.size} products")
 
-                // Refresh UI with current search + filter applied
                 applyFilters()
             }
 
@@ -118,6 +117,55 @@ class MainActivity : AppCompatActivity() {
         }
 
         adapter.updateList(filtered)
+    }
+    private fun getFakeProducts(): List<Product> {
+        return listOf(
+            Product(
+                id = "1",
+                title = "Introduction to Cellular Biology",
+                price = 285.0,
+                condition = "Like New",
+                sellerName = "Chemistry & Bio Dept.",
+                imageUrls = emptyList(),
+                category = "Books"
+            ),
+            Product(
+                id = "2",
+                title = "Adjustable LED Desk Lamp",
+                price = 120.0,
+                condition = "New",
+                sellerName = "North Campus Dorms",
+                imageUrls = emptyList(),
+                category = "Furniture"
+            ),
+            Product(
+                id = "3",
+                title = "Compact Dorm Mini-Fridge",
+                price = 360.0,
+                condition = "Good",
+                sellerName = "Off-Campus Housing",
+                imageUrls = emptyList(),
+                category = "Furniture"
+            ),
+            Product(
+                id = "4",
+                title = "TI-84 Plus CE Graphing Calculator",
+                price = 250.0,
+                condition = "Good",
+                sellerName = "Engineering Quad",
+                imageUrls = emptyList(),
+                category = "Electronics"
+            ),
+            Product(
+                id = "5",
+                title = "Ergonomic Study Chair",
+                price = 450.0,
+                condition = "Excellent",
+                sellerName = "South Campus",
+                imageUrls = emptyList(),
+                category = "Furniture"
+            )
+        )
     }
 
     override fun onResume() {
