@@ -70,6 +70,8 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
 
         bindViews()
 
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.ACCOUNT)
+
         // Back button action
         findViewById<LinearLayout>(R.id.btnBack).setOnClickListener {
             finish()

@@ -47,12 +47,13 @@ class OrderHistoryActivity : AppCompatActivity() {
         bindViews()
         setupListeners()
 
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.ACCOUNT)
+
         loadOrdersFromFirestore()
     }
 
     override fun onResume() {
         super.onResume()
-        // Refresh orders on resume in case status was changed in Order Details
         loadOrdersFromFirestore()
     }
 
@@ -77,7 +78,7 @@ class OrderHistoryActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        findViewById<ImageView>(R.id.btnBack).setOnClickListener {
+        findViewById<ImageView>(R.id.btnBack)?.setOnClickListener {
             finish()
         }
 
@@ -99,38 +100,48 @@ class OrderHistoryActivity : AppCompatActivity() {
     }
 
     private fun loadOrdersFromFirestore() {
-        val db = FirebaseFirestore.getInstance()
-        val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
+        try {
+            val db = FirebaseFirestore.getInstance()
+            val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
 
-        val query = if (!currentUserId.isNullOrEmpty()) {
-            db.collection("orders").whereEqualTo("buyerId", currentUserId)
-        } else {
-            db.collection("orders")
-        }
+            val query = if (!currentUserId.isNullOrEmpty()) {
+                db.collection("orders").whereEqualTo("buyerId", currentUserId)
+            } else {
+                db.collection("orders")
+            }
 
-        query.get()
-            .addOnSuccessListener { querySnapshot ->
-                allOrdersList.clear()
-                for (doc in querySnapshot.documents) {
-                    val order = doc.toObject(Order::class.java)
-                    if (order != null) {
-                        val finalOrder = if (order.orderId.isBlank()) order.copy(orderId = doc.id) else order
-                        allOrdersList.add(finalOrder)
+            query.get()
+                .addOnSuccessListener { querySnapshot ->
+                    allOrdersList.clear()
+                    for (doc in querySnapshot.documents) {
+                        try {
+                            val order = doc.toObject(Order::class.java)
+                            if (order != null) {
+                                val finalOrder = if (order.orderId.isBlank()) order.copy(orderId = doc.id) else order
+                                allOrdersList.add(finalOrder)
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
                     }
-                }
 
-                // If Firestore is empty, add demo mock orders for presentation
-                if (allOrdersList.isEmpty()) {
+                    if (allOrdersList.isEmpty()) {
+                        populateFallbackMockOrders()
+                    }
+
+                    updateCountsAndRender()
+                }
+                .addOnFailureListener {
+                    allOrdersList.clear()
                     populateFallbackMockOrders()
+                    updateCountsAndRender()
                 }
-
-                updateCountsAndRender()
-            }
-            .addOnFailureListener {
-                allOrdersList.clear()
-                populateFallbackMockOrders()
-                updateCountsAndRender()
-            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            allOrdersList.clear()
+            populateFallbackMockOrders()
+            updateCountsAndRender()
+        }
     }
 
     private fun populateFallbackMockOrders() {
@@ -218,13 +229,11 @@ class OrderHistoryActivity : AppCompatActivity() {
     private fun selectFilter(filter: String) {
         currentFilter = filter
 
-        // Reset all chips to inactive
         setChipInactive(chipAllOrders, tvAllOrdersLabel, tvAllOrdersCount)
         setChipInactive(chipActiveOrders, tvActiveOrdersLabel, tvActiveOrdersCount)
         setChipInactive(chipCompletedOrders, tvCompletedOrdersLabel, tvCompletedOrdersCount)
         setChipInactive(chipCancelledOrders, tvCancelledOrdersLabel, tvCancelledOrdersCount)
 
-        // Set active chip
         when (filter) {
             "all" -> setChipActive(chipAllOrders, tvAllOrdersLabel, tvAllOrdersCount)
             "active" -> setChipActive(chipActiveOrders, tvActiveOrdersLabel, tvActiveOrdersCount)
@@ -279,70 +288,66 @@ class OrderHistoryActivity : AppCompatActivity() {
             val tvItemSeller = cardView.findViewById<TextView>(R.id.tvItemSeller)
             val tvItemCondition = cardView.findViewById<TextView>(R.id.tvItemCondition)
 
-            // Bind status
             when (order.status) {
                 "delivered", "completed" -> {
-                    llStatusBadge.background = ContextCompat.getDrawable(this, R.drawable.bg_status_delivered)
-                    ivStatusIcon.setImageResource(R.drawable.ic_check_circle)
-                    ivStatusIcon.setColorFilter(Color.parseColor("#16A34A"))
-                    tvStatusText.text = "Delivered"
-                    tvStatusText.setTextColor(Color.parseColor("#16A34A"))
+                    llStatusBadge?.background = ContextCompat.getDrawable(this, R.drawable.bg_status_delivered)
+                    ivStatusIcon?.setImageResource(R.drawable.ic_check_circle)
+                    ivStatusIcon?.setColorFilter(Color.parseColor("#16A34A"))
+                    tvStatusText?.text = "Delivered"
+                    tvStatusText?.setTextColor(Color.parseColor("#16A34A"))
                 }
                 "shipped" -> {
-                    llStatusBadge.background = ContextCompat.getDrawable(this, R.drawable.bg_status_shipped)
-                    ivStatusIcon.setImageResource(R.drawable.ic_truck)
-                    ivStatusIcon.setColorFilter(Color.parseColor("#2563EB"))
-                    tvStatusText.text = "Shipped"
-                    tvStatusText.setTextColor(Color.parseColor("#2563EB"))
+                    llStatusBadge?.background = ContextCompat.getDrawable(this, R.drawable.bg_status_shipped)
+                    ivStatusIcon?.setImageResource(R.drawable.ic_truck)
+                    ivStatusIcon?.setColorFilter(Color.parseColor("#2563EB"))
+                    tvStatusText?.text = "Shipped"
+                    tvStatusText?.setTextColor(Color.parseColor("#2563EB"))
                 }
                 "cancelled" -> {
-                    llStatusBadge.background = ContextCompat.getDrawable(this, R.drawable.bg_rounded_tag)
-                    ivStatusIcon.setImageResource(R.drawable.ic_clock)
-                    ivStatusIcon.setColorFilter(Color.parseColor("#EF4444"))
-                    tvStatusText.text = "Cancelled"
-                    tvStatusText.setTextColor(Color.parseColor("#EF4444"))
+                    llStatusBadge?.background = ContextCompat.getDrawable(this, R.drawable.bg_rounded_tag)
+                    ivStatusIcon?.setImageResource(R.drawable.ic_clock)
+                    ivStatusIcon?.setColorFilter(Color.parseColor("#EF4444"))
+                    tvStatusText?.text = "Cancelled"
+                    tvStatusText?.setTextColor(Color.parseColor("#EF4444"))
                 }
-                else -> { // "pending"
-                    llStatusBadge.background = ContextCompat.getDrawable(this, R.drawable.bg_status_pending)
-                    ivStatusIcon.setImageResource(R.drawable.ic_clock)
-                    ivStatusIcon.setColorFilter(Color.parseColor("#D97706"))
-                    tvStatusText.text = "Pending"
-                    tvStatusText.setTextColor(Color.parseColor("#D97706"))
+                else -> {
+                    llStatusBadge?.background = ContextCompat.getDrawable(this, R.drawable.bg_status_pending)
+                    ivStatusIcon?.setImageResource(R.drawable.ic_clock)
+                    ivStatusIcon?.setColorFilter(Color.parseColor("#D97706"))
+                    tvStatusText?.text = "Pending"
+                    tvStatusText?.setTextColor(Color.parseColor("#D97706"))
                 }
             }
 
-            // Bind Meta
-            tvPlacedDate.text = dateFormat.format(Date(order.timestamp))
-            tvOrderTotal.text = "R%.2f".format(order.total)
+            tvPlacedDate?.text = dateFormat.format(Date(order.timestamp))
+            tvOrderTotal?.text = "R%.2f".format(order.total)
 
             val orderNum = if (order.orderId.length >= 6) {
                 if (order.orderId.startsWith("AE-")) order.orderId else "AE-2023-${order.orderId.takeLast(4).uppercase(Locale.US)}"
             } else {
                 "AE-2023-0891"
             }
-            tvOrderNumber.text = orderNum
+            tvOrderNumber?.text = orderNum
 
-            // Bind Product Item
-            if (order.items.isNotEmpty()) {
+            if (!order.items.isNullOrEmpty()) {
                 val item = order.items[0]
-                tvItemTitle.text = item.product.title.ifEmpty { "Product Order" }
-                tvItemSeller.text = "Seller: ${item.product.sellerName.ifEmpty { "Verified Student" }}"
-                tvItemCondition.text = "Condition: ${item.product.condition.ifEmpty { "Good" }}"
+                val title = item.product.title.ifEmpty { "Product Order" }
+                tvItemTitle?.text = title
+                tvItemSeller?.text = "Seller: ${item.product.sellerName.ifEmpty { "Verified Student" }}"
+                tvItemCondition?.text = "Condition: ${item.product.condition.ifEmpty { "Good" }}"
 
-                // Sample image thumbnails selector
-                if (item.product.title.contains("Algebra", ignoreCase = true) || item.product.title.contains("Linear", ignoreCase = true)) {
-                    ivItemImage.setImageResource(R.drawable.img_linear_algebra)
-                } else if (item.product.title.contains("Calculator", ignoreCase = true) || item.product.title.contains("TI-84", ignoreCase = true)) {
-                    ivItemImage.setImageResource(R.drawable.img_calculator)
-                } else if (item.product.title.contains("Biology", ignoreCase = true) || item.product.title.contains("Bundle", ignoreCase = true)) {
-                    ivItemImage.setImageResource(R.drawable.img_biology_bundle)
+                if (title.contains("Algebra", ignoreCase = true) || title.contains("Linear", ignoreCase = true)) {
+                    ivItemImage?.setImageResource(R.drawable.img_linear_algebra)
+                } else if (title.contains("Calculator", ignoreCase = true) || title.contains("TI-84", ignoreCase = true)) {
+                    ivItemImage?.setImageResource(R.drawable.img_calculator)
+                } else if (title.contains("Biology", ignoreCase = true) || title.contains("Bundle", ignoreCase = true)) {
+                    ivItemImage?.setImageResource(R.drawable.img_biology_bundle)
                 } else {
-                    ivItemImage.setImageResource(R.drawable.img_textbook)
+                    ivItemImage?.setImageResource(R.drawable.img_textbook)
                 }
             }
 
-            // View details action
-            btnViewDetails.setOnClickListener {
+            btnViewDetails?.setOnClickListener {
                 val intent = Intent(this, OrderDetailsCancellationActivity::class.java).apply {
                     putExtra("ORDER_ID", order.orderId)
                 }
