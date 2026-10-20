@@ -30,7 +30,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Run Android automated tests
+          - name: Run Android automated tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
