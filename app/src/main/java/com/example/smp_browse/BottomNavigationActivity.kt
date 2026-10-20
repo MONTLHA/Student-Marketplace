@@ -28,6 +28,8 @@ class BottomNavigationActivity : AppCompatActivity() {
                     true
                 }
                 R.id.navigation_sell -> {
+                    val intent = Intent(this, SellerHubActivity::class.java)
+                    startActivity(intent)
                     true
                 }
                 R.id.navigation_message -> {
@@ -36,7 +38,7 @@ class BottomNavigationActivity : AppCompatActivity() {
                     true
                 }
                 R.id.navigation_account -> {
-                    val intent = Intent(this, OrderHistoryActivity::class.java)
+                    val intent = Intent(this, ProfileActivity::class.java)
                     startActivity(intent)
                     true
                 }
