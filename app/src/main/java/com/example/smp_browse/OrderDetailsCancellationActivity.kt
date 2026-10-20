@@ -15,7 +15,6 @@ import com.bumptech.glide.Glide
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -24,6 +23,10 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
 
     private var currentOrderId: String? = null
     private var currentOrder: Order? = null
+
+    private lateinit var llEmptyOrderState: LinearLayout
+    private lateinit var llContentContainer: LinearLayout
+    private lateinit var btnStartShoppingEmpty: MaterialButton
 
     private lateinit var tvStatusChip: TextView
     private lateinit var tvOrderDetailsTitle: TextView
@@ -80,6 +83,12 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
             finish()
         }
 
+        btnStartShoppingEmpty.setOnClickListener {
+            val intent = Intent(this, MainActivity::class.java)
+            startActivity(intent)
+            finish()
+        }
+
         // Get Order ID passed from Payment / Checkout / Orders list
         currentOrderId = intent.getStringExtra("ORDER_ID")
 
@@ -103,6 +112,10 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
     }
 
     private fun bindViews() {
+        llEmptyOrderState = findViewById(R.id.llEmptyOrderState)
+        llContentContainer = findViewById(R.id.llContentContainer)
+        btnStartShoppingEmpty = findViewById(R.id.btnStartShoppingEmpty)
+
         tvStatusChip = findViewById(R.id.tvStatusChip)
         tvOrderDetailsTitle = findViewById(R.id.tvOrderDetailsTitle)
         tvPlacedDate = findViewById(R.id.tvPlacedDate)
@@ -141,6 +154,18 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
         tvPaymentMethodExpiry = findViewById(R.id.tvPaymentMethodExpiry)
     }
 
+    private fun showEmptyOrderState() {
+        llContentContainer.visibility = View.GONE
+        tvStatusChip.visibility = View.GONE
+        llEmptyOrderState.visibility = View.VISIBLE
+    }
+
+    private fun showOrderContent() {
+        llContentContainer.visibility = View.VISIBLE
+        tvStatusChip.visibility = View.VISIBLE
+        llEmptyOrderState.visibility = View.GONE
+    }
+
     private fun loadOrderFromFirestore(orderId: String) {
         val db = FirebaseFirestore.getInstance()
         db.collection("orders").document(orderId)
@@ -150,12 +175,17 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
                     val order = document.toObject(Order::class.java)
                     if (order != null) {
                         currentOrder = order
+                        showOrderContent()
                         populateOrderDetails(orderId, order)
+                    } else {
+                        showEmptyOrderState()
                     }
+                } else {
+                    showEmptyOrderState()
                 }
             }
             .addOnFailureListener {
-                loadLatestUserOrder()
+                showEmptyOrderState()
             }
     }
 
@@ -192,15 +222,21 @@ class OrderDetailsCancellationActivity : AppCompatActivity() {
                             val finalOrderId = if (latestOrder.orderId.isBlank()) latestDoc.id else latestOrder.orderId
                             currentOrderId = finalOrderId
                             currentOrder = latestOrder
+                            showOrderContent()
                             populateOrderDetails(finalOrderId, latestOrder)
+                        } else {
+                            showEmptyOrderState()
                         }
+                    } else {
+                        showEmptyOrderState()
                     }
                 }
                 .addOnFailureListener {
-                    // Retain layout defaults if offline or error
+                    showEmptyOrderState()
                 }
         } catch (e: Exception) {
             e.printStackTrace()
+            showEmptyOrderState()
         }
     }
 
