@@ -45,7 +45,8 @@ object BottomNavigationHelper {
                         true
                     }
                     R.id.navigation_sell -> {
-                        Toast.makeText(activity, "Create a listing to sell textbooks or items on campus", Toast.LENGTH_SHORT).show()
+                        val intent = Intent(activity, SellerHubActivity::class.java)
+                        activity.startActivity(intent)
                         true
                     }
                     R.id.navigation_message -> {
@@ -57,7 +58,7 @@ object BottomNavigationHelper {
                     }
                     R.id.navigation_account -> {
                         if (activeTab != Tab.ACCOUNT) {
-                            val intent = Intent(activity, OrderHistoryActivity::class.java)
+                            val intent = Intent(activity, ProfileActivity::class.java)
                             activity.startActivity(intent)
                         }
                         true
@@ -147,7 +148,8 @@ object BottomNavigationHelper {
             }
 
             navSell?.setOnClickListener {
-                Toast.makeText(activity, "Create a listing to sell textbooks or items on campus", Toast.LENGTH_SHORT).show()
+                val intent = Intent(activity, SellerHubActivity::class.java)
+                activity.startActivity(intent)
             }
 
             navMessage?.setOnClickListener {
@@ -159,7 +161,7 @@ object BottomNavigationHelper {
 
             navAccount?.setOnClickListener {
                 if (activeTab != Tab.ACCOUNT) {
-                    val intent = Intent(activity, OrderHistoryActivity::class.java)
+                    val intent = Intent(activity, ProfileActivity::class.java)
                     activity.startActivity(intent)
                 }
             }
