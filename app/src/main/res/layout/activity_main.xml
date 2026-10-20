@@ -64,15 +64,15 @@
     </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSellerHub"
+        android:id="@+id/btnLogout"
         android:layout_width="wrap_content"
         android:layout_height="44dp"
         android:layout_marginEnd="8dp"
-        android:text="Seller Hub"
+        android:text="Logout"
         android:textAllCaps="false"
         android:textSize="13sp"
-        android:textColor="#267344"
-        app:backgroundTint="#E8F5E9"
+        android:textColor="#963F3F"
+        app:backgroundTint="#F5E7E7"
         app:cornerRadius="12dp"
         app:elevation="0dp"
         app:layout_constraintEnd_toStartOf="@id/cardCartButton"
@@ -195,3 +195,5 @@
     <include layout="@layout/layout_bottom_navigation" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!--

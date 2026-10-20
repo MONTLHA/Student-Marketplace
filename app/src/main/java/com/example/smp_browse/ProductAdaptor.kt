@@ -30,7 +30,7 @@ class ProductAdapter(
             .inflate(R.layout.item_product, parent, false)
         return ProductViewHolder(view)
     }
-
+//test
     // This binds the data from the Product object to the views
     override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
         val currentProduct = productList[position]

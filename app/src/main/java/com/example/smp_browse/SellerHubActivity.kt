@@ -19,12 +19,27 @@ class SellerHubActivity : AppCompatActivity() {
     private val auth by lazy { FirebaseAuth.getInstance() }
     private lateinit var adapter: SellerProductAdapter
     private lateinit var emptyText: TextView
-
+// lets push
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_seller_hub)
 
-        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.SELL)
+        // Open the buyer browser
+        findViewById<Button>(R.id.btnBrowser).setOnClickListener {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+
+// Log out
+        findViewById<Button>(R.id.btnLogout).setOnClickListener {
+            auth.signOut()
+
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+            startActivity(intent)
+            finish()
+        }
 
         emptyText = findViewById(R.id.tvSellerEmpty)
         val recycler = findViewById<RecyclerView>(R.id.rvSellerProducts)

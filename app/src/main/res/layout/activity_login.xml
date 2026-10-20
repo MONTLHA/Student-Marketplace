@@ -32,3 +32,4 @@
         <TextView android:id="@+id/tvGoToRegister" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="New to StudentMarketPlace? Create an account" android:textColor="#1D4ED8" android:gravity="center" android:padding="18dp" android:textSize="14sp"/>
     </LinearLayout>
 </ScrollView>
+    <!--

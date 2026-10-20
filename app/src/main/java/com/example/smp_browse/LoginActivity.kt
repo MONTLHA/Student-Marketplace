@@ -24,13 +24,13 @@ class LoginActivity : AuthActivityBase() {
 
     private val db by lazy { FirebaseFirestore.getInstance() }
     private lateinit var credentialManager: CredentialManager
-
+//test
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
         if (auth.currentUser != null) {
-            openMainScreen()
+            openRoleBasedScreen()
             return
         }
 
@@ -83,7 +83,7 @@ class LoginActivity : AuthActivityBase() {
                                     setBusy(false, progress, login, email, password)
 
                                     if (auth.currentUser?.isEmailVerified == true) {
-                                        openMainScreen()
+                                        openRoleBasedScreen()
                                     } else {
                                         startActivity(
                                             Intent(
@@ -228,7 +228,7 @@ class LoginActivity : AuthActivityBase() {
                     resetGoogleBusy(
                         progress, login, googleButton, emailField, passwordField
                     )
-                    openMainScreen()
+                    openRoleBasedScreen()
                 } else {
                     askForRole { selectedRole ->
                         val userData = hashMapOf(
@@ -245,7 +245,7 @@ class LoginActivity : AuthActivityBase() {
                                     progress, login, googleButton,
                                     emailField, passwordField
                                 )
-                                openMainScreen()
+                                openRoleBasedScreen()
                             }
                             .addOnFailureListener { error ->
                                 resetGoogleBusy(
@@ -336,8 +336,46 @@ class LoginActivity : AuthActivityBase() {
         googleButton.isEnabled = true
     }
 
-    private fun openMainScreen() {
-        startActivity(Intent(this, MainActivity::class.java))
-        finish()
+
+    private fun openRoleBasedScreen() {
+        val user = auth.currentUser
+
+        if (user == null) {
+            showMessage("Please sign in again.")
+            return
+        }
+
+        db.collection("users").document(user.uid).get()
+            .addOnSuccessListener { document ->
+                when (document.getString("role")) {
+                    "seller" -> {
+                        startActivity(
+                            Intent(this, SellerHubActivity::class.java)
+                        )
+                        finish()
+                    }
+
+                    "buyer" -> {
+                        startActivity(
+                            Intent(this, MainActivity::class.java)
+                        )
+                        finish()
+                    }
+
+                    else -> {
+                        showMessage(
+                            "Your account role could not be found. Please contact support."
+                        )
+                    }
+                }
+            }
+            .addOnFailureListener { error ->
+                android.util.Log.e(
+                    "RoleNavigation",
+                    "Failed to load user role",
+                    error
+                )
+                showMessage("Could not load your account. Please try again.")
+            }
     }
 }

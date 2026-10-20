@@ -11,7 +11,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-
+//test
 class CreateListingActivity : AppCompatActivity() {
 
     private val db by lazy { FirebaseFirestore.getInstance() }
