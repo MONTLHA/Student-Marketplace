@@ -29,10 +29,20 @@ class LoginActivity : AuthActivityBase() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        if (auth.currentUser != null) {
+    val currentUser = auth.currentUser
+
+    if (currentUser != null) {
+        val userEmail = currentUser.email.orEmpty()
+
+        if (currentUser.isEmailVerified &&
+            userEmail.lowercase().endsWith(".edu.za")
+        ) {
             openRoleBasedScreen()
             return
+        } else {
+            auth.signOut()
         }
+    }
 
         credentialManager = CredentialManager.create(this)
 
@@ -61,6 +71,9 @@ class LoginActivity : AuthActivityBase() {
             when {
                 !Patterns.EMAIL_ADDRESS.matcher(emailText).matches() ->
                     email.error = "Enter a valid email"
+
+                !emailText.lowercase().endsWith(".edu.za") ->
+                    email.error = "Only .edu.za student email addresses are allowed"
 
                 passwordText.isBlank() ->
                     password.error = "Enter your password"
@@ -170,6 +183,15 @@ class LoginActivity : AuthActivityBase() {
                                 }
 
                                 val userEmail = user.email.orEmpty()
+
+                                if (!userEmail.lowercase().endsWith(".edu.za")) {
+                                    auth.signOut()
+                                    resetGoogleBusy(
+                                        progress, login, googleButton, email, password
+                                    )
+                                    showMessage("Only .edu.za student Google accounts are allowed.")
+                                    return@addOnCompleteListener
+                                }
 
                                 if (!Patterns.EMAIL_ADDRESS.matcher(userEmail).matches()) {
                                     auth.signOut()
@@ -320,9 +342,7 @@ class LoginActivity : AuthActivityBase() {
 
     private fun isInstitutionalEmail(email: String): Boolean {
         val domain = email.substringAfterLast('@', "").lowercase()
-        return domain.endsWith(".edu") ||
-                domain.endsWith(".ac.za") ||
-                domain.endsWith(".edu.za")
+        return domain.endsWith(".edu.za")
     }
 
     private fun resetGoogleBusy(
