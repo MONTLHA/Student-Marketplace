@@ -55,7 +55,7 @@ class RegisterActivity : AuthActivityBase() {
                     email.error = "Enter a valid email"
 
                 !isInstitutionalEmail(emailText) ->
-                    email.error = "Use an institutional email address"
+                    email.error = "Only .edu.za student email addresses are allowed"
 
                 passwordText.length < 6 ->
                     password.error = "Use at least 6 characters"
@@ -73,10 +73,7 @@ class RegisterActivity : AuthActivityBase() {
 
     private fun isInstitutionalEmail(email: String): Boolean {
         val domain = email.substringAfterLast('@', "").lowercase()
-        return domain.endsWith(".edu") ||
-                domain.endsWith(".ac.za") ||
-                domain.endsWith(".edu.za") ||
-                domain.endsWith(".com")
+        return domain.endsWith(".edu.za")
     }
 
     private fun createAccount(

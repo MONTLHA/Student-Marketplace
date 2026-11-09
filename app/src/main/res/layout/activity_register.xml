@@ -17,7 +17,7 @@
         <EditText android:id="@+id/etFullName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Jane Doe" android:inputType="textPersonName" android:singleLine="true" android:layout_marginTop="4dp" android:layout_marginBottom="14dp" android:padding="14dp" android:backgroundTint="#D1D5DB"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="UNIVERSITY EMAIL" android:textStyle="bold" android:textSize="12sp" android:textColor="#374151"/>
         <EditText android:id="@+id/etRegisterEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="student@university.edu" android:inputType="textEmailAddress" android:singleLine="true" android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:padding="14dp" android:backgroundTint="#D1D5DB"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Must use a valid .edu or .ac.za address." android:textColor="#6B7280" android:textSize="12sp" android:layout_marginBottom="14dp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Only .edu.za student email addresses are permitted." android:textColor="#6B7280" android:textSize="12sp" android:layout_marginBottom="14dp"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="PASSWORD" android:textStyle="bold" android:textSize="12sp" android:textColor="#374151"/>
         <EditText android:id="@+id/etRegisterPassword" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="At least 6 characters" android:inputType="textPassword" android:singleLine="true" android:layout_marginTop="4dp" android:layout_marginBottom="14dp" android:padding="14dp" android:backgroundTint="#D1D5DB"/>
 
@@ -59,4 +59,3 @@
     </LinearLayout>
 </ScrollView>
 
-    <!--
