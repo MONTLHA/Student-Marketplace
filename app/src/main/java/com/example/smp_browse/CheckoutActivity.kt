@@ -20,6 +20,7 @@ class CheckoutActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!AccountRoleManager.requireBuyer(this)) return
         setContentView(R.layout.activity_checkout)
 
         BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.HOME)

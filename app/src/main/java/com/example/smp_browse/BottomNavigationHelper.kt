@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 object BottomNavigationHelper {
@@ -16,9 +15,16 @@ object BottomNavigationHelper {
     }
 
     fun setupBottomNavigation(activity: Activity, activeTab: Tab) {
+        val role = AccountRoleManager.cachedRole(activity)
+        val isBuyer = role == AccountRoleManager.BUYER
+        val isSeller = role == AccountRoleManager.SELLER
+
         // 1. Check if activity uses Material BottomNavigationView
         val bottomNavigationView = activity.findViewById<BottomNavigationView>(R.id.bottomNavigationView)
         if (bottomNavigationView != null) {
+            bottomNavigationView.menu.findItem(R.id.navigation_home).isVisible = isBuyer
+            bottomNavigationView.menu.findItem(R.id.navigation_order).isVisible = isBuyer
+            bottomNavigationView.menu.findItem(R.id.navigation_sell).isVisible = isSeller
             when (activeTab) {
                 Tab.HOME -> bottomNavigationView.selectedItemId = R.id.navigation_home
                 Tab.ORDER, Tab.CATEGORIES -> bottomNavigationView.selectedItemId = R.id.navigation_order
@@ -30,6 +36,7 @@ object BottomNavigationHelper {
             bottomNavigationView.setOnItemSelectedListener { item ->
                 when (item.itemId) {
                     R.id.navigation_home -> {
+                        if (!isBuyer) return@setOnItemSelectedListener false
                         if (activeTab != Tab.HOME) {
                             val intent = Intent(activity, MainActivity::class.java)
                             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -38,6 +45,7 @@ object BottomNavigationHelper {
                         true
                     }
                     R.id.navigation_order -> {
+                        if (!isBuyer) return@setOnItemSelectedListener false
                         if (activeTab != Tab.ORDER && activeTab != Tab.CATEGORIES) {
                             val intent = Intent(activity, OrderDetailsCancellationActivity::class.java)
                             activity.startActivity(intent)
@@ -45,6 +53,7 @@ object BottomNavigationHelper {
                         true
                     }
                     R.id.navigation_sell -> {
+                        if (!isSeller) return@setOnItemSelectedListener false
                         val intent = Intent(activity, SellerHubActivity::class.java)
                         activity.startActivity(intent)
                         true
@@ -76,6 +85,10 @@ object BottomNavigationHelper {
         val navAccount = activity.findViewById<LinearLayout>(R.id.navAccount)
 
         if (navHome != null) {
+            navHome.visibility = if (isBuyer) android.view.View.VISIBLE else android.view.View.GONE
+            navOrder?.visibility = if (isBuyer) android.view.View.VISIBLE else android.view.View.GONE
+            navSell?.visibility = if (isSeller) android.view.View.VISIBLE else android.view.View.GONE
+
             val ivNavHomeIcon = activity.findViewById<ImageView>(R.id.ivNavHomeIcon)
             val tvNavHomeLabel = activity.findViewById<TextView>(R.id.tvNavHomeLabel)
 
@@ -100,7 +113,7 @@ object BottomNavigationHelper {
             ivNavOrderIcon?.setColorFilter(inactiveColor)
             tvNavOrderLabel?.setTextColor(inactiveColor)
 
-            tvNavSellLabel?.setTextColor(activeColor)
+            tvNavSellLabel?.setTextColor(inactiveColor)
 
             ivNavMessageIcon?.setColorFilter(inactiveColor)
             tvNavMessageLabel?.setTextColor(inactiveColor)
@@ -133,6 +146,7 @@ object BottomNavigationHelper {
 
             // Set click listeners for custom navigation
             navHome.setOnClickListener {
+                if (!isBuyer) return@setOnClickListener
                 if (activeTab != Tab.HOME) {
                     val intent = Intent(activity, MainActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -141,6 +155,7 @@ object BottomNavigationHelper {
             }
 
             navOrder?.setOnClickListener {
+                if (!isBuyer) return@setOnClickListener
                 if (activeTab != Tab.ORDER && activeTab != Tab.CATEGORIES) {
                     val intent = Intent(activity, OrderDetailsCancellationActivity::class.java)
                     activity.startActivity(intent)
@@ -148,6 +163,7 @@ object BottomNavigationHelper {
             }
 
             navSell?.setOnClickListener {
+                if (!isSeller) return@setOnClickListener
                 val intent = Intent(activity, SellerHubActivity::class.java)
                 activity.startActivity(intent)
             }

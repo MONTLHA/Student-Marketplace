@@ -68,6 +68,7 @@ class MessagingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!AccountRoleManager.requireAccount(this)) return
         setContentView(R.layout.activity_messaging)
         bindViews()
         BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.MESSAGE)
@@ -539,6 +540,10 @@ class MessagingActivity : AppCompatActivity() {
 
     private fun openCurrentProductOrOrder() {
         val thread = currentThread ?: return
+        if (AccountRoleManager.cachedRole(this) == AccountRoleManager.SELLER) {
+            Toast.makeText(this, "Product and order pages are only available to buyers.", Toast.LENGTH_SHORT).show()
+            return
+        }
         val orderId = thread.orderId
         if (!orderId.isNullOrBlank()) {
             startActivity(Intent(this, OrderDetailsCancellationActivity::class.java).apply {

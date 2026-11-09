@@ -13,6 +13,7 @@ class SalesReportActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!AccountRoleManager.requireSeller(this)) return
         setContentView(R.layout.activity_sales_report)
 
         val summary = findViewById<TextView>(R.id.tvSalesSummary)
