@@ -15,24 +15,6 @@
         android:textStyle="bold" />
 
     <Button
-        android:id="@+id/btnBrowser"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Browser"
-        android:backgroundTint="#557C68"
-        android:textColor="#FFFFFF" />
-
-    <Button
-        android:id="@+id/btnLogout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Logout"
-        android:backgroundTint="#F5E7E7"
-        android:textColor="#FFFFFF" />
-
-    <Button
         android:id="@+id/btnOpenCreateListing"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -78,5 +60,6 @@
         android:clipToPadding="false"
         android:paddingTop="12dp" />
 
+    <include layout="@layout/layout_bottom_navigation" />
+
 </LinearLayout>
-    <!--

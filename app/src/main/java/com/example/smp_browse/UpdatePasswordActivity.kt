@@ -11,6 +11,7 @@ import com.google.firebase.auth.EmailAuthProvider
 class UpdatePasswordActivity : AuthActivityBase() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!AccountRoleManager.requireAccount(this)) return
         setContentView(R.layout.activity_update_password)
 //test
         val currentPassword = findViewById<EditText>(R.id.etCurrentPassword)

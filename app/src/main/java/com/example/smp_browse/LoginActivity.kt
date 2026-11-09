@@ -369,6 +369,7 @@ class LoginActivity : AuthActivityBase() {
             .addOnSuccessListener { document ->
                 when (document.getString("role")) {
                     "seller" -> {
+                        AccountRoleManager.cacheRole(this, AccountRoleManager.SELLER)
                         startActivity(
                             Intent(this, SellerHubActivity::class.java)
                         )
@@ -376,6 +377,7 @@ class LoginActivity : AuthActivityBase() {
                     }
 
                     "buyer" -> {
+                        AccountRoleManager.cacheRole(this, AccountRoleManager.BUYER)
                         startActivity(
                             Intent(this, MainActivity::class.java)
                         )

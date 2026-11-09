@@ -4,6 +4,7 @@
     android:id="@+id/bottomNavigation"
     android:layout_width="match_parent"
     android:layout_height="64dp"
+    android:layout_marginBottom="24dp"
     android:background="@android:color/white"
     android:elevation="8dp"
     android:gravity="center_vertical"

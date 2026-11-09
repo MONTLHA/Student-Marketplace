@@ -49,8 +49,13 @@
         <!-- Top Right Settings Icon -->
         <ImageView
             android:id="@+id/btnSettingsTop"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="Profile settings"
+            android:focusable="true"
+            android:padding="12dp"
             android:src="@drawable/ic_settings"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -304,7 +309,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Account Settings"
+                            android:text="Profile Settings"
                             android:textColor="#0F172A"
                             android:textSize="15sp"
                             android:textStyle="bold" />
@@ -313,7 +318,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="Password, email, and preferences"
+                            android:text="Display name, profile visibility, and password"
                             android:textColor="#64748B"
                             android:textSize="12sp" />
                     </LinearLayout>

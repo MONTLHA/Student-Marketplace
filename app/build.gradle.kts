@@ -15,12 +15,18 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "CLOUDINARY_CLOUD_NAME", "\"hreqc3h5\"")
+        buildConfigField("String", "CLOUDINARY_UPLOAD_PRESET", "\"SMP preset\"")
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        buildFeatures {
+            buildConfig = true
         }
     }
     compileOptions {
@@ -42,6 +48,7 @@ dependencies {
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     implementation(libs.material)
     implementation("com.github.bumptech.glide:glide:4.16.0")

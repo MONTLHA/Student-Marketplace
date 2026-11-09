@@ -91,7 +91,7 @@ class PaymentFragment : Fragment() {
         val platformFee = subtotal * 0.015
         val total = subtotal + platformFee
 
-        // Create the order object. We snapshot cartItems so we don't lose them when we clear the cart.
+        // Snapshot the cart items before clearing
         val itemsSnapshot = CartManager.cartItems.map { it.copy() }
 
         val newOrder = Order(
@@ -105,43 +105,43 @@ class PaymentFragment : Fragment() {
             status = "pending"
         )
 
-        // Write to Firestore
+        // Write the order to Firestore
         val db = FirebaseFirestore.getInstance()
         db.collection("orders")
             .add(newOrder)
             .addOnSuccessListener { docRef ->
-                val generatedOrderId = docRef.id
-                docRef.update("orderId", generatedOrderId)
+                android.util.Log.d("OrderFlow", "Order saved. Doc ID = ${docRef.id}")
 
-                // Update each product to "sold"
+                // Mark products as sold
                 itemsSnapshot.forEach { cartItem ->
-                    if (cartItem.product.id.isNotBlank()) {
-                        db.collection("products")
-                            .document(cartItem.product.id)
-                            .update("status", "sold")
-                    }
+                    db.collection("products")
+                        .document(cartItem.product.id)
+                        .update("status", "sold")
+                        .addOnFailureListener { e ->
+                            android.util.Log.e("OrderFlow", "Failed to mark sold: ${cartItem.product.id}", e)
+                        }
                 }
 
                 // Clear the cart
                 CartManager.clearCart()
 
-                // Show success
-                Toast.makeText(
+                // Launch the confirmation screen
+                android.util.Log.d("OrderFlow", "Launching confirmation screen")
+                val confirmationIntent = android.content.Intent(
                     requireContext(),
-                    "Order placed! Order #${generatedOrderId.takeLast(6)}",
-                    Toast.LENGTH_LONG
-                ).show()
-
-                // Direct user to OrderDetailsCancellationActivity
-                val intent = android.content.Intent(requireContext(), OrderDetailsCancellationActivity::class.java).apply {
-                    putExtra("ORDER_ID", generatedOrderId)
+                    OrderConfirmationActivity::class.java
+                ).apply {
+                    putExtra("EXTRA_ORDER_ID", docRef.id)
+                    putExtra("EXTRA_ORDER_TOTAL", total)
+                    putExtra("EXTRA_ORDER_BUILDING", delivery.building)
+                    putExtra("EXTRA_ORDER_ROOM", delivery.roomNumber)
                 }
-                startActivity(intent)
-
-                // Close the whole checkout flow
-                requireActivity().finish()
+                startActivity(confirmationIntent)
+                requireActivity().finishAffinity()
+                android.util.Log.d("OrderFlow", "Done")
             }
             .addOnFailureListener { e ->
+                android.util.Log.e("OrderFlow", "Order failed", e)
                 Toast.makeText(
                     requireContext(),
                     "Failed to place order: ${e.message}",

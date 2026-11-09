@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">SMP_browse</string>
+    <string name="app_name">marketplace</string>
 
     <string name="role_buyer">Buyer</string>
     <string name="role_seller">Seller</string>
@@ -24,5 +24,3 @@
     </string-array>
 
 </resources>
-
-    <!--

@@ -63,22 +63,6 @@
         </FrameLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnLogout"
-        android:layout_width="wrap_content"
-        android:layout_height="44dp"
-        android:layout_marginEnd="8dp"
-        android:text="Logout"
-        android:textAllCaps="false"
-        android:textSize="13sp"
-        android:textColor="#963F3F"
-        app:backgroundTint="#F5E7E7"
-        app:cornerRadius="12dp"
-        app:elevation="0dp"
-        app:layout_constraintEnd_toStartOf="@id/cardCartButton"
-        app:layout_constraintTop_toTopOf="@id/cardCartButton"
-        app:layout_constraintBottom_toBottomOf="@id/cardCartButton" />
-
     <!-- Search bar -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilSearch"
@@ -112,7 +96,7 @@
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Filter Row (Simplified for now) -->
+    <!-- Filter Row -->
     <LinearLayout
         android:id="@+id/llFilters"
         android:layout_width="match_parent"

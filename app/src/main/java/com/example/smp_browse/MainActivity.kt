@@ -1,5 +1,6 @@
 package com.example.smp_browse
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
@@ -11,28 +12,31 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.firestore.FirebaseFirestore
-import android.widget.Button
-import android.content.Intent
+
 class MainActivity : AppCompatActivity() {
 
     // Products fetched from Firestore
     private var allProducts: List<Product> = emptyList()
 
-    // UI references we need to access from multiple methods
+    // UI references
     private lateinit var adapter: ProductAdapter
     private lateinit var chipGroup: ChipGroup
     private lateinit var etSearch: TextInputEditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!AccountRoleManager.requireBuyer(this)) return
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
             insets
         }
+
+        // Setup Bottom Navigation Bar (Home tab active)
+        BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.HOME)
 
         // Debug log
         android.util.Log.d(
@@ -47,7 +51,7 @@ class MainActivity : AppCompatActivity() {
 
         // 2. Set up the adapter
         adapter = ProductAdapter(allProducts) { selectedProduct ->
-            val intent = android.content.Intent(this, ProductDetailsActivity::class.java)
+            val intent = Intent(this, ProductDetailsActivity::class.java)
             intent.putExtra("EXTRA_PRODUCT", selectedProduct)
             startActivity(intent)
         }
@@ -76,7 +80,7 @@ class MainActivity : AppCompatActivity() {
                         null
                     }
                 } ?: emptyList()
-//pushing
+
                 android.util.Log.d("FirestoreProducts", "Loaded ${allProducts.size} products")
 
                 // Refresh UI with current search + filter applied
@@ -101,58 +105,48 @@ class MainActivity : AppCompatActivity() {
         // 6. Cart button click
         val cardCartButton =
             findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardCartButton)
-        cardCartButton.setOnClickListener {
-            startActivity(android.content.Intent(this, CartActivity::class.java))
+        cardCartButton?.setOnClickListener {
+            startActivity(Intent(this, CartActivity::class.java))
         }
 
-
-        // Logout button
-        findViewById<Button>(R.id.btnLogout).setOnClickListener {
-            com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
-
-            val intent = Intent(this, LoginActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_CLEAR_TASK
-
-            startActivity(intent)
-            finish()
-        }
     }
 
-        /**
-         * Applies both the category chip filter and the search query,
-         * then updates the adapter.
-         */
-        private fun applyFilters() {
-            val checkedId = chipGroup.checkedChipId
-            val query = etSearch.text?.toString()?.trim()?.lowercase() ?: ""
+    /**
+     * Applies both the category chip filter and the search query,
+     * then updates the adapter.
+     */
+    private fun applyFilters() {
+        val checkedId = chipGroup.checkedChipId
+        val query = etSearch.text?.toString()?.trim()?.lowercase() ?: ""
 
-            val filtered = allProducts.filter { product ->
-                val matchesCategory = when (checkedId) {
-                    R.id.chipBooks -> product.category.equals("Books", ignoreCase = true)
-                    R.id.chipElectronics -> product.category.equals(
-                        "Electronics",
-                        ignoreCase = true
-                    )
+        val filtered = allProducts.filter { product ->
+            val matchesCategory = when (checkedId) {
+                R.id.chipBooks -> product.category.equals("Books", ignoreCase = true)
+                R.id.chipElectronics -> product.category.equals(
+                    "Electronics",
+                    ignoreCase = true
+                )
 
-                    R.id.chipFurniture -> product.category.equals("Furniture", ignoreCase = true)
-                    else -> true
-                }
-                val matchesSearch = query.isEmpty() ||
-                        product.title.lowercase().contains(query) ||
-                        product.sellerName.lowercase().contains(query)
-                matchesCategory && matchesSearch
+                R.id.chipFurniture -> product.category.equals("Furniture", ignoreCase = true)
+                else -> true
             }
-
-            adapter.updateList(filtered)
+            val matchesSearch = query.isEmpty() ||
+                    product.title.lowercase().contains(query) ||
+                    product.sellerName.lowercase().contains(query)
+            matchesCategory && matchesSearch
         }
 
-        override fun onResume() {
-            super.onResume()
-            val tvCartBadge = findViewById<TextView>(R.id.tvCartBadge)
+        adapter.updateList(filtered)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val tvCartBadge = findViewById<TextView>(R.id.tvCartBadge)
+        if (tvCartBadge != null) {
             val count = CartManager.getItemCount()
             tvCartBadge.text = count.toString()
             tvCartBadge.visibility =
                 if (count == 0) android.view.View.GONE else android.view.View.VISIBLE
         }
     }
+}
