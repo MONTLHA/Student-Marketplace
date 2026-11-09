@@ -19,6 +19,7 @@ class CreateListingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!AccountRoleManager.requireSeller(this)) return
         setContentView(R.layout.activity_create_listing)
 
         val title = findViewById<TextInputEditText>(R.id.etProductTitle)

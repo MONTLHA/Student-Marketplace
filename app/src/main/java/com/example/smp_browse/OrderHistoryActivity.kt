@@ -42,6 +42,7 @@ class OrderHistoryActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!AccountRoleManager.requireBuyer(this)) return
         setContentView(R.layout.activity_order_history)
 
         bindViews()

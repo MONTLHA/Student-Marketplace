@@ -2,6 +2,7 @@ package com.example.smp_browse
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -34,6 +35,71 @@ object AccountRoleManager {
             .apply()
     }
 
+    fun signOut(context: Context) {
+        FirebaseAuth.getInstance().signOut()
+        clearCachedRole(context)
+    }
+
+    fun requireBuyer(activity: Activity): Boolean = requireRole(activity, BUYER)
+
+    fun requireSeller(activity: Activity): Boolean = requireRole(activity, SELLER)
+
+    fun requireAccount(activity: Activity): Boolean {
+        val role = cachedRole(activity)
+        if (FirebaseAuth.getInstance().currentUser != null &&
+            (role == BUYER || role == SELLER)
+        ) {
+            return true
+        }
+
+        Toast.makeText(activity, "Please sign in to continue.", Toast.LENGTH_LONG).show()
+        activity.startActivity(
+            Intent(activity, LoginActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+        )
+        activity.finish()
+        return false
+    }
+
+    private fun requireRole(activity: Activity, requiredRole: String): Boolean {
+        val role = cachedRole(activity)
+        if (FirebaseAuth.getInstance().currentUser != null && role == requiredRole) {
+            return true
+        }
+
+        if (role != null && role != requiredRole) {
+            Toast.makeText(
+                activity,
+                if (requiredRole == BUYER) {
+                    "This page is available to buyer accounts only."
+                } else {
+                    "This page is available to seller accounts only."
+                },
+                Toast.LENGTH_LONG
+            ).show()
+            val home = if (role == SELLER) SellerHubActivity::class.java else MainActivity::class.java
+            activity.startActivity(
+                Intent(activity, home).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+            )
+        } else {
+            Toast.makeText(
+                activity,
+                "Please sign in to continue.",
+                Toast.LENGTH_LONG
+            ).show()
+            activity.startActivity(
+                Intent(activity, LoginActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+            )
+        }
+        activity.finish()
+        return false
+    }
+
     fun loadRole(context: Context, onComplete: (String?, Exception?) -> Unit) {
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) {
@@ -62,14 +128,14 @@ object AccountRoleManager {
     }
 
     fun requireBuyer(activity: Activity, onAllowed: (Boolean) -> Unit) {
-        requireRole(activity, BUYER, onAllowed)
+        requireRoleAsync(activity, BUYER, onAllowed)
     }
 
     fun requireSeller(activity: Activity, onAllowed: (Boolean) -> Unit) {
-        requireRole(activity, SELLER, onAllowed)
+        requireRoleAsync(activity, SELLER, onAllowed)
     }
 
-    private fun requireRole(
+    private fun requireRoleAsync(
         activity: Activity,
         requiredRole: String,
         onAllowed: (Boolean) -> Unit

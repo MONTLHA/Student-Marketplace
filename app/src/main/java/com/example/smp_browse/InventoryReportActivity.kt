@@ -14,6 +14,7 @@ class InventoryReportActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!AccountRoleManager.requireSeller(this)) return
         setContentView(R.layout.activity_inventory_report)
 // test
         val summary = findViewById<TextView>(R.id.tvInventorySummary)

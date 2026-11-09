@@ -32,6 +32,7 @@ class ProfileActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!AccountRoleManager.requireAccount(this)) return
         setContentView(R.layout.activity_profile)
 
         // Setup bottom navigation bar (Profile/Account tab active)
@@ -46,6 +47,16 @@ class ProfileActivity : AppCompatActivity() {
         tvUserName = findViewById(R.id.tvUserName)
         tvUserEmail = findViewById(R.id.tvUserEmail)
         tvUserRole = findViewById(R.id.tvUserRole)
+        val role = AccountRoleManager.cachedRole(this)
+        tvUserRole.text = if (role == AccountRoleManager.SELLER) {
+            "Seller account"
+        } else {
+            "Buyer account"
+        }
+        findViewById<MaterialCardView>(R.id.cardOrderHistory).visibility =
+            if (role == AccountRoleManager.BUYER) View.VISIBLE else View.GONE
+        findViewById<MaterialCardView>(R.id.cardSellerHub).visibility =
+            if (role == AccountRoleManager.SELLER) View.VISIBLE else View.GONE
     }
 
     private fun loadUserData() {
@@ -92,7 +103,7 @@ class ProfileActivity : AppCompatActivity() {
                 .setTitle("Log Out")
                 .setMessage("Are you sure you want to log out of your account?")
                 .setPositiveButton("Log Out") { _, _ ->
-                    FirebaseAuth.getInstance().signOut()
+                    AccountRoleManager.signOut(this)
                     val intent = Intent(this, LoginActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
