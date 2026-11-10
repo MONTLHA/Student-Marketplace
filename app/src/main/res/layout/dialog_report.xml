@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@android:color/white"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- Header -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Report this listing"
+        android:textColor="#111827"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Help us keep the marketplace safe. Why are you reporting this product?"
+        android:textColor="#6B7280"
+        android:textSize="13sp" />
+
+    <!-- Reason options -->
+    <com.google.android.material.radiobutton.MaterialRadioButton
+        android:id="@+id/rbScam"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Scam or fraud" />
+
+    <com.google.android.material.radiobutton.MaterialRadioButton
+        android:id="@+id/rbInappropriate"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Inappropriate content" />
+
+    <com.google.android.material.radiobutton.MaterialRadioButton
+        android:id="@+id/rbWrongCategory"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Wrong category" />
+
+    <com.google.android.material.radiobutton.MaterialRadioButton
+        android:id="@+id/rbSpam"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Spam" />
+
+    <com.google.android.material.radiobutton.MaterialRadioButton
+        android:id="@+id/rbOther"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Other" />
+
+    <!-- Optional comment -->
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/tilReportComment"
+        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="Additional details (optional)">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etReportComment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:inputType="textMultiLine"
+            android:minLines="3"
+            android:maxLines="5" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Submit button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSubmitReport"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:paddingVertical="14dp"
+        android:text="Submit Report"
+        android:textSize="15sp"
+        app:backgroundTint="#DC2626"
+        app:cornerRadius="10dp" />
+
+</LinearLayout>
