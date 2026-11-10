@@ -226,6 +226,17 @@
                         android:textColor="#FBBF24"
                         android:textSize="13sp"
                         android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvReportListing"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp"
+                        android:gravity="center"
+                        android:paddingVertical="12dp"
+                        android:text="⚑  Report this listing"
+                        android:textColor="#DC2626"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
