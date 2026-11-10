@@ -19,7 +19,10 @@ class SellerHubActivity : AppCompatActivity() {
     private val auth by lazy { FirebaseAuth.getInstance() }
     private lateinit var adapter: SellerProductAdapter
     private lateinit var emptyText: TextView
-// lets push
+    private lateinit var activeListingsCount: TextView
+    private lateinit var stockUnitsCount: TextView
+    private lateinit var listingCount: TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!AccountRoleManager.requireSeller(this)) return
@@ -27,6 +30,9 @@ class SellerHubActivity : AppCompatActivity() {
         BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.SELL)
 
         emptyText = findViewById(R.id.tvSellerEmpty)
+        activeListingsCount = findViewById(R.id.tvActiveListingsCount)
+        stockUnitsCount = findViewById(R.id.tvStockUnitsCount)
+        listingCount = findViewById(R.id.tvListingCount)
         val recycler = findViewById<RecyclerView>(R.id.rvSellerProducts)
         adapter = SellerProductAdapter(emptyList())
 
@@ -63,6 +69,7 @@ class SellerHubActivity : AppCompatActivity() {
     private fun loadListings() {
         val user = auth.currentUser
         if (user == null) {
+            updateSummary(emptyList())
             emptyText.visibility = View.VISIBLE
             emptyText.text = "Please sign in to manage your listings."
             adapter.updateProducts(emptyList())
@@ -81,6 +88,7 @@ class SellerHubActivity : AppCompatActivity() {
                 }
 
                 adapter.updateProducts(products)
+                updateSummary(products)
                 emptyText.visibility =
                     if (products.isEmpty()) View.VISIBLE else View.GONE
 
@@ -97,5 +105,11 @@ class SellerHubActivity : AppCompatActivity() {
                     Toast.LENGTH_LONG
                 ).show()
             }
+    }
+
+    private fun updateSummary(products: List<Product>) {
+            activeListingsCount.text = products.count { it.stockQuantity > 0 }.toString()
+            stockUnitsCount.text = products.sumOf { it.stockQuantity.coerceAtLeast(0) }.toString()
+            listingCount.text = "${products.size} ${if (products.size == 1) "ITEM" else "ITEMS"}"
     }
 }
