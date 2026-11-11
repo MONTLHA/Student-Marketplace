@@ -17,7 +17,9 @@ object CartManager {
      * - If it's already there, we do nothing (student marketplace items are unique listings).
      *   If you want adding the same product to increase quantity, uncomment the else branch.
      */
-    fun addToCart(product: Product) {
+    fun addToCart(product: Product): Boolean {
+        if (product.stockQuantity <= 0) return false
+
         val existing = _cartItems.find { it.product.id == product.id }
         if (existing == null) {
             _cartItems.add(CartItem(product, 1))
@@ -25,6 +27,7 @@ object CartManager {
             // Uncomment if you want re-adding to increase quantity:
             // existing.quantity++
         }
+        return true
     }
 
     /**
@@ -37,8 +40,10 @@ object CartManager {
     /**
      * Increases the quantity of a cart item by 1.
      */
-    fun incrementQuantity(cartItem: CartItem) {
+    fun incrementQuantity(cartItem: CartItem): Boolean {
+        if (cartItem.quantity >= cartItem.product.stockQuantity) return false
         cartItem.quantity++
+        return true
     }
 
     /**

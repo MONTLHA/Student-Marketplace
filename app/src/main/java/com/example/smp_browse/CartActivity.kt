@@ -1,5 +1,6 @@
 package com.example.smp_browse
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -41,6 +42,15 @@ class CartActivity : AppCompatActivity() {
         toolbar.setNavigationOnClickListener { finish() }
 
         // 2b. Start Shopping button (empty state)
+        btnStartShopping.setOnClickListener {
+            startActivity(
+                Intent(this, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                }
+            )
+            finish()
+        }
+
         // Handle the top back button
         //val btnBack = findViewById<ImageView>(R.id.btnBack)
         //btnBack.setOnClickListener { finish() }
@@ -83,8 +93,15 @@ class CartActivity : AppCompatActivity() {
                 refreshCart()
             },
             onIncreaseClick = { cartItem ->
-                CartManager.incrementQuantity(cartItem)
-                refreshCart()
+                if (CartManager.incrementQuantity(cartItem)) {
+                    refreshCart()
+                } else {
+                    Toast.makeText(
+                        this,
+                        "Only ${cartItem.product.stockQuantity} available for this item.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             },
             onDecreaseClick = { cartItem ->
                 CartManager.decrementQuantity(cartItem)

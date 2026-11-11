@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -43,9 +44,16 @@ class OrderReviewFragment : Fragment() {
                 }
             },
             onIncreaseClick = { cartItem ->
-                CartManager.incrementQuantity(cartItem)
-                updateTotals(tvReviewItemCount, tvReviewSubtotal, tvReviewPlatformFee, tvReviewTotal)
-                rvReviewItems.adapter?.notifyDataSetChanged()
+                if (CartManager.incrementQuantity(cartItem)) {
+                    updateTotals(tvReviewItemCount, tvReviewSubtotal, tvReviewPlatformFee, tvReviewTotal)
+                    rvReviewItems.adapter?.notifyDataSetChanged()
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Only ${cartItem.product.stockQuantity} available for this item.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             },
             onDecreaseClick = { cartItem ->
                 CartManager.decrementQuantity(cartItem)

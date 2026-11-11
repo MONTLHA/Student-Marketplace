@@ -75,8 +75,11 @@ class ProductDetailsActivity : AppCompatActivity() {
 
         // 5. Handle the "Add to Cart" button
         fabAddToCart.setOnClickListener {
-            CartManager.addToCart(product)
-            Toast.makeText(this, "${product.title} added to cart!", Toast.LENGTH_SHORT).show()
+            if (CartManager.addToCart(product)) {
+                Toast.makeText(this, "${product.title} added to cart!", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "This item is out of stock.", Toast.LENGTH_SHORT).show()
+            }
         }
 
         // 6. Handle "Message Seller" button
