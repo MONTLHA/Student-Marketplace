@@ -17,11 +17,7 @@ class VerifyEmailActivity : AuthActivityBase() {
         val progress = findViewById<ProgressBar>(R.id.pbVerification)
 
         status.text = "We sent a verification link to ${auth.currentUser?.email ?: "your email address"}. Open it, then return here."
-        findViewById<TextView>(R.id.tvVerificationBack).setOnClickListener {
-            auth.signOut()
-            openScreen(LoginActivity::class.java)
-            finish()
-        }
+
 //test
         check.setOnClickListener {
             val user = auth.currentUser

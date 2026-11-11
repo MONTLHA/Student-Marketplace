@@ -52,9 +52,7 @@ class LoginActivity : AuthActivityBase() {
         val googleButton = findViewById<Button>(R.id.btnGoogleSignIn)
         val progress = findViewById<ProgressBar>(R.id.pbLogin)
 
-        findViewById<TextView>(R.id.tvLoginBack).setOnClickListener {
-            finish()
-        }
+
 
         findViewById<TextView>(R.id.tvGoToRegister).setOnClickListener {
             openScreen(RegisterActivity::class.java)
