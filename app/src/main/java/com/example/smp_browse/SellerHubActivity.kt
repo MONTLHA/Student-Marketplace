@@ -8,6 +8,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
@@ -26,6 +29,15 @@ class SellerHubActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         if (!AccountRoleManager.requireSeller(this)) return
         setContentView(R.layout.activity_seller_hub)
+        val root = findViewById<View>(R.id.sellerHubRoot)
+        val initialTopPadding = root.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val statusBarInset = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            view.updatePadding(top = initialTopPadding + statusBarInset)
+            insets
+        }
+        ViewCompat.requestApplyInsets(root)
+
         BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.SELL)
 
         // Top-right "+ List Item" button
