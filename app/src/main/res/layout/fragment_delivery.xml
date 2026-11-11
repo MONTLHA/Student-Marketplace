@@ -97,7 +97,7 @@
                     android:text="Jane Doe" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- University Hall / Building (Dropdown) -->
+            <!-- University Hall / Building (Dropdown + Free Text) -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -120,12 +120,14 @@
                 app:boxCornerRadiusTopEnd="10dp"
                 app:boxCornerRadiusTopStart="10dp">
 
+                <!-- Notice we are using AutoCompleteTextView here again -->
                 <AutoCompleteTextView
-                    android:id="@+id/actvBuilding"
+                    android:id="@+id/etBuilding"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="none"
-                    android:hint="Select Building..." />
+                    android:hint="Select or type your building"
+                    android:inputType="textCapWords"
+                    android:completionThreshold="1" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Room Number -->

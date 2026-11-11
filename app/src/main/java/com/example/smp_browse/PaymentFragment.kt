@@ -39,36 +39,49 @@ class PaymentFragment : Fragment() {
         cvCampusCredit = view.findViewById(R.id.cvCampusCredit)
         llCardFields = view.findViewById(R.id.llCardFields)
 
-        val tvPaymentTotal = view.findViewById<TextView>(R.id.tvPaymentTotal)
-        val btnPlaceOrder = view.findViewById<MaterialButton>(R.id.btnPlaceOrder)
+        // Find views
+        val rbCard = view.findViewById<RadioButton>(R.id.rbCard)
+        val rbCampusCredit = view.findViewById<RadioButton>(R.id.rbCampusCredit)
+        val cvCardOption = view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.cvCardOption)
+        val cvCampusCredit = view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.cvCampusCredit)
+        val llCardFields = view.findViewById<LinearLayout>(R.id.llCardFields)
 
-        // Set the total at the bottom
+        val tvPaymentTotal = view.findViewById<TextView>(R.id.tvPaymentTotal)
+        val tvPaymentSubtotal = view.findViewById<TextView>(R.id.tvPaymentSubtotal)
+        val tvPaymentFee = view.findViewById<TextView>(R.id.tvPaymentFee)
+        val btnPlaceOrder = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnPlaceOrder)
+
+        // Set the totals
         val subtotal = CartManager.getSubtotal()
         val platformFee = subtotal * 0.015
         val total = subtotal + platformFee
+
+        tvPaymentSubtotal.text = "R%.2f".format(subtotal)
+        tvPaymentFee.text = "R%.2f".format(platformFee)
         tvPaymentTotal.text = "R%.2f".format(total)
 
-        // Default to Card selected, so card fields show
+        // Default to Card selected
         llCardFields.visibility = View.VISIBLE
 
-        // Radio button / card click logic
+        // Card Option Click
         cvCardOption.setOnClickListener {
             rbCard.isChecked = true
             rbCampusCredit.isChecked = false
             llCardFields.visibility = View.VISIBLE
-            cvCardOption.strokeColor = 0xFF2563EB.toInt()
-            cvCampusCredit.strokeColor = 0xFFE5E7EB.toInt()
+            cvCardOption.strokeColor = 0xFF1D4ED8.toInt() // Blue
+            cvCampusCredit.strokeColor = 0xFFE2E8F0.toInt() // Gray
         }
 
+        // Campus Credit Click
         cvCampusCredit.setOnClickListener {
             rbCard.isChecked = false
             rbCampusCredit.isChecked = true
             llCardFields.visibility = View.GONE
-            cvCampusCredit.strokeColor = 0xFF2563EB.toInt()
-            cvCardOption.strokeColor = 0xFFE5E7EB.toInt()
+            cvCampusCredit.strokeColor = 0xFF1D4ED8.toInt() // Blue
+            cvCardOption.strokeColor = 0xFFE2E8F0.toInt() // Gray
         }
 
-        // Place order
+        // Place Order Click
         btnPlaceOrder.setOnClickListener {
             placeOrder()
         }
