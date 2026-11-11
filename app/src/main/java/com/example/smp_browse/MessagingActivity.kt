@@ -161,10 +161,10 @@ class MessagingActivity : AppCompatActivity() {
                 }
                 completeInboxRead()
             }
-            .addOnFailureListener { error ->
+            /*.addOnFailureListener { error ->
                 Toast.makeText(this, "Couldn't load order conversations: ${error.message}", Toast.LENGTH_LONG).show()
                 completeInboxRead()
-            }
+            }*/
 
         db.collection("conversations")
             .whereArrayContains("participantIds", userId)

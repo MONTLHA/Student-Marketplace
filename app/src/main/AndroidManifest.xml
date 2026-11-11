@@ -24,7 +24,6 @@
             </intent-filter>
         </activity>
 
-        <!--Testing for Luzuko's sell feature stuff-->
         <activity
             android:name=".CreateListingActivity"
             android:exported="false" />
@@ -40,8 +39,6 @@
         <activity
             android:name=".SalesReportActivity"
             android:exported="false" />
-
-        <!-- testing for letago's test pull-->
 
         <activity
             android:name=".MainActivity"
