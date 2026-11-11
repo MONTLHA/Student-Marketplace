@@ -2,6 +2,7 @@ package com.example.smp_browse
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -103,10 +104,25 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 6. Cart button click
-        val cardCartButton =
-            findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardCartButton)
+        val cardCartButton = findViewById<FrameLayout>(R.id.cardCartButton)
         cardCartButton?.setOnClickListener {
             startActivity(Intent(this, CartActivity::class.java))
+        }
+        // 7. Clear all filters
+        val tvClearAll = findViewById<TextView>(R.id.tvClearAll)
+        tvClearAll.setOnClickListener {
+            // 1. Clear search
+            etSearch.text?.clear()
+
+            // 2. Reset chips to "All Categories"
+            chipGroup.check(R.id.chipAll)
+
+            // 3. Hide keyboard if it's open
+            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+            imm.hideSoftInputFromWindow(etSearch.windowToken, 0)
+
+            // 4. Re-apply filters (which will now show all products)
+            applyFilters()
         }
 
     }
