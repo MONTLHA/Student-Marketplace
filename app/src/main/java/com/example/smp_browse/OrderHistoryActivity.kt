@@ -17,8 +17,15 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Buyer-facing order history screen.
+ *
+ * This activity loads Order records from Firestore, keeps them in memory for
+ * status filtering, and builds the order cards shown in the history layout.
+ */
 class OrderHistoryActivity : AppCompatActivity() {
 
+    // The full in-memory result is retained so changing a filter does not require another query.
     private val allOrdersList = mutableListOf<Order>()
     private var currentFilter = "all" // "all", "active", "completed", "cancelled"
 
@@ -55,9 +62,11 @@ class OrderHistoryActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Refresh in case the user changed an order on another screen.
         loadOrdersFromFirestore()
     }
 
+    // Connects the layout views to the fields used for filtering and rendering.
     private fun bindViews() {
         chipAllOrders = findViewById(R.id.chipAllOrders)
         tvAllOrdersLabel = findViewById(R.id.tvAllOrdersLabel)
@@ -78,6 +87,7 @@ class OrderHistoryActivity : AppCompatActivity() {
         llOrdersContainer = findViewById(R.id.llOrdersContainer)
     }
 
+    // Each filter chip updates the selected filter; the back control closes this screen.
     private fun setupListeners() {
         findViewById<ImageView>(R.id.btnBack)?.setOnClickListener {
             finish()
@@ -100,6 +110,11 @@ class OrderHistoryActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Reads orders from Firestore and converts each document into the app's Order model.
+     * Signed-in buyers are filtered by buyerId; the fallback records below are demo data
+     * used when the query returns no orders or fails.
+     */
     private fun loadOrdersFromFirestore() {
         try {
             val db = FirebaseFirestore.getInstance()
@@ -145,6 +160,7 @@ class OrderHistoryActivity : AppCompatActivity() {
         }
     }
 
+    // Supplies sample orders for an empty or unavailable Firestore result.
     private fun populateFallbackMockOrders() {
         allOrdersList.add(
             Order(
@@ -213,6 +229,7 @@ class OrderHistoryActivity : AppCompatActivity() {
         )
     }
 
+    // Updates the counts shown on the filter chips, then redraws the currently selected view.
     private fun updateCountsAndRender() {
         val totalCount = allOrdersList.size
         val activeCount = allOrdersList.count { it.status == "pending" || it.status == "shipped" }
@@ -227,6 +244,7 @@ class OrderHistoryActivity : AppCompatActivity() {
         renderOrders(currentFilter)
     }
 
+    // Keeps the selected chip styling and the list contents in sync with the chosen status.
     private fun selectFilter(filter: String) {
         currentFilter = filter
 
@@ -245,6 +263,7 @@ class OrderHistoryActivity : AppCompatActivity() {
         renderOrders(filter)
     }
 
+    // Applies the visual style for a selected filter chip and its count badge.
     private fun setChipActive(chip: LinearLayout, label: TextView, count: TextView) {
         chip.background = ContextCompat.getDrawable(this, R.drawable.bg_chip_active)
         label.setTextColor(Color.WHITE)
@@ -252,6 +271,7 @@ class OrderHistoryActivity : AppCompatActivity() {
         count.setTextColor(Color.WHITE)
     }
 
+    // Applies the neutral visual style used by filters that are not selected.
     private fun setChipInactive(chip: LinearLayout, label: TextView, count: TextView) {
         chip.background = ContextCompat.getDrawable(this, R.drawable.bg_chip_inactive)
         label.setTextColor(Color.parseColor("#334155"))
@@ -259,6 +279,11 @@ class OrderHistoryActivity : AppCompatActivity() {
         count.setTextColor(Color.parseColor("#64748B"))
     }
 
+    /**
+     * Rebuilds the visible order cards from the in-memory list. Each card shows the
+     * order summary and a preview of its first item; tapping View Details passes the
+     * Firestore order ID to the order-details screen.
+     */
     private fun renderOrders(filter: String) {
         llOrdersContainer.removeAllViews()
 
@@ -289,6 +314,7 @@ class OrderHistoryActivity : AppCompatActivity() {
             val tvItemSeller = cardView.findViewById<TextView>(R.id.tvItemSeller)
             val tvItemCondition = cardView.findViewById<TextView>(R.id.tvItemCondition)
 
+            // Map the stored order status to the matching badge, icon, and label.
             when (order.status) {
                 "delivered", "completed" -> {
                     llStatusBadge?.background = ContextCompat.getDrawable(this, R.drawable.bg_status_delivered)
@@ -323,6 +349,7 @@ class OrderHistoryActivity : AppCompatActivity() {
             tvPlacedDate?.text = dateFormat.format(Date(order.timestamp))
             tvOrderTotal?.text = "R%.2f".format(order.total)
 
+            // Format the identifier for display; short IDs use a demo-style placeholder.
             val orderNum = if (order.orderId.length >= 6) {
                 if (order.orderId.startsWith("AE-")) order.orderId else "AE-2023-${order.orderId.takeLast(4).uppercase(Locale.US)}"
             } else {
@@ -330,6 +357,7 @@ class OrderHistoryActivity : AppCompatActivity() {
             }
             tvOrderNumber?.text = orderNum
 
+            // The history card previews the first product, while details can show the full order.
             if (!order.items.isNullOrEmpty()) {
                 val item = order.items[0]
                 val title = item.product.title.ifEmpty { "Product Order" }
@@ -337,6 +365,7 @@ class OrderHistoryActivity : AppCompatActivity() {
                 tvItemSeller?.text = "Seller: ${item.product.sellerName.ifEmpty { "Verified Student" }}"
                 tvItemCondition?.text = "Condition: ${item.product.condition.ifEmpty { "Good" }}"
 
+                // Select a bundled illustrative image based on the title; this does not use product.imageUrls.
                 if (title.contains("Algebra", ignoreCase = true) || title.contains("Linear", ignoreCase = true)) {
                     ivItemImage?.setImageResource(R.drawable.img_linear_algebra)
                 } else if (title.contains("Calculator", ignoreCase = true) || title.contains("TI-84", ignoreCase = true)) {
