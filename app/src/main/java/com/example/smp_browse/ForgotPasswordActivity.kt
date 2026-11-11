@@ -17,8 +17,8 @@ class ForgotPasswordActivity : AuthActivityBase() {
         val send = findViewById<Button>(R.id.btnSendResetLink)
         val progress = findViewById<ProgressBar>(R.id.pbReset)
         val success = findViewById<TextView>(R.id.tvResetSuccess)
-//test
-        findViewById<TextView>(R.id.tvResetBack).setOnClickListener { finish() }
+
+
         findViewById<TextView>(R.id.tvBackToLogin).setOnClickListener { finish() }
 
         send.setOnClickListener {

@@ -29,8 +29,7 @@ class RegisterActivity : AuthActivityBase() {
         val progress = findViewById<ProgressBar>(R.id.pbRegister)
         val roleGroup = findViewById<RadioGroup>(R.id.rgAccountRole)
 
-        findViewById<TextView>(R.id.tvRegisterBack)
-            .setOnClickListener { finish() }
+
 
         loginLink.setOnClickListener {
             openScreen(LoginActivity::class.java)
