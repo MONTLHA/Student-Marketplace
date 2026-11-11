@@ -20,7 +20,7 @@ class CartAdapter(
         val tvCartTitle: TextView = itemView.findViewById(R.id.tvCartTitle)
         val tvCartSeller: TextView = itemView.findViewById(R.id.tvCartSeller)
         val tvCartPrice: TextView = itemView.findViewById(R.id.tvCartPrice)
-        val ivDelete: ImageView = itemView.findViewById(R.id.ivDelete)
+        val ivDelete: TextView = itemView.findViewById(R.id.ivDelete)
         val tvQuantity: TextView = itemView.findViewById(R.id.tvQuantity)
         val btnIncrease: TextView = itemView.findViewById(R.id.btnIncrease)
         val btnDecrease: TextView = itemView.findViewById(R.id.btnDecrease)

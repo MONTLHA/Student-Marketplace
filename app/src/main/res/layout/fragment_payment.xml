@@ -2,61 +2,115 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F9FAFB">
+    android:background="#F8F9FF">
 
+    <!-- Scrollable Content Area -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/svPaymentContent"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingBottom="16dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/cvPaymentSummary">
+        android:paddingBottom="24dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomSummaryBar"
+        app:layout_constraintTop_toTopOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="16dp">
 
+            <!-- Top Stepper (Review > Delivery > Payment) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/white"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="12dp"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <!-- Review (Done) -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✓ Review"
+                    android:textColor="#64748B"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8dp"
+                    android:text=">"
+                    android:textColor="#CBD5E1" />
+
+                <!-- Delivery (Done) -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✓ Delivery"
+                    android:textColor="#64748B"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8dp"
+                    android:text=">"
+                    android:textColor="#CBD5E1" />
+
+                <!-- Payment (Active) -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="3 Payment"
+                    android:textColor="#1D4ED8"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Title -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
                 android:layout_marginTop="20dp"
                 android:text="Payment Method"
-                android:textColor="#111827"
+                android:textColor="#0F172A"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
                 android:layout_marginTop="4dp"
                 android:text="All transactions are secure and encrypted."
-                android:textColor="#6B7280"
+                android:textColor="#64748B"
                 android:textSize="13sp" />
 
-            <!-- Credit/Debit Card Card -->
+            <!-- Credit Card Option (Selected) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cvCardOption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#2563EB"
+                app:cardBackgroundColor="@android:color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:strokeColor="#1D4ED8"
                 app:strokeWidth="2dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="14dp">
+                    android:padding="16dp">
 
+                    <!-- Radio + Title -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -67,6 +121,7 @@
                             android:id="@+id/rbCard"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:buttonTint="#1D4ED8"
                             android:checked="true"
                             android:clickable="false" />
 
@@ -76,12 +131,23 @@
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:text="Credit or Debit Card"
-                            android:textColor="#111827"
+                            android:textColor="#0F172A"
                             android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="#F1F5F9"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="2dp"
+                            android:text="VISA / MC"
+                            android:textColor="#64748B"
+                            android:textSize="10sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Card details sub-form -->
+                    <!-- Card Fields -->
                     <LinearLayout
                         android:id="@+id/llCardFields"
                         android:layout_width="match_parent"
@@ -89,30 +155,19 @@
                         android:layout_marginTop="12dp"
                         android:orientation="vertical">
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Card Number"
-                            android:textColor="#111827"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
+                        <!-- Card Number -->
                         <com.google.android.material.textfield.TextInputLayout
                             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            app:boxCornerRadiusBottomEnd="10dp"
-                            app:boxCornerRadiusBottomStart="10dp"
-                            app:boxCornerRadiusTopEnd="10dp"
-                            app:boxCornerRadiusTopStart="10dp">
+                            android:hint="Card Number">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etCardNumber"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:hint="0000 0000 0000 0000"
-                                android:inputType="number" />
+                                android:inputType="number"
+                                android:text="0000 0000 0000 0000" />
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <LinearLayout
@@ -121,90 +176,67 @@
                             android:layout_marginTop="8dp"
                             android:orientation="horizontal">
 
-                            <LinearLayout
+                            <com.google.android.material.textfield.TextInputLayout
+                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_marginEnd="4dp"
                                 android:layout_weight="1"
-                                android:orientation="vertical">
+                                android:hint="Expiry (MM/YY)">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Expiration Date"
-                                    android:textColor="#111827"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-
-                                <com.google.android.material.textfield.TextInputLayout
-                                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/etExpiry"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    app:boxCornerRadiusBottomEnd="10dp"
-                                    app:boxCornerRadiusBottomStart="10dp"
-                                    app:boxCornerRadiusTopEnd="10dp"
-                                    app:boxCornerRadiusTopStart="10dp">
+                                    android:inputType="number"
+                                    android:text="MM/YY" />
+                            </com.google.android.material.textfield.TextInputLayout>
 
-                                    <com.google.android.material.textfield.TextInputEditText
-                                        android:id="@+id/etExpiry"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:hint="MM/YY"
-                                        android:inputType="number" />
-                                </com.google.android.material.textfield.TextInputLayout>
-                            </LinearLayout>
-
-                            <Space
-                                android:layout_width="12dp"
-                                android:layout_height="1dp" />
-
-                            <LinearLayout
+                            <com.google.android.material.textfield.TextInputLayout
+                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
                                 android:layout_weight="1"
-                                android:orientation="vertical">
+                                android:hint="CVV">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="Security Code"
-                                    android:textColor="#111827"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-
-                                <com.google.android.material.textfield.TextInputLayout
-                                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/etCvv"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    app:boxCornerRadiusBottomEnd="10dp"
-                                    app:boxCornerRadiusBottomStart="10dp"
-                                    app:boxCornerRadiusTopEnd="10dp"
-                                    app:boxCornerRadiusTopStart="10dp">
-
-                                    <com.google.android.material.textfield.TextInputEditText
-                                        android:id="@+id/etCvv"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:hint="123"
-                                        android:inputType="number" />
-                                </com.google.android.material.textfield.TextInputLayout>
-                            </LinearLayout>
+                                    android:inputType="number"
+                                    android:text="123" />
+                            </com.google.android.material.textfield.TextInputLayout>
                         </LinearLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:hint="Name on Card">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etNameOnCard"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textPersonName"
+                                android:text="First Last" />
+                        </com.google.android.material.textfield.TextInputLayout>
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Campus Credit Card -->
+            <!-- Campus Credit Option -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cvCampusCredit"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="12dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#E5E7EB"
+                app:cardBackgroundColor="@android:color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:strokeColor="#E2E8F0"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -212,12 +244,13 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="14dp">
+                    android:padding="16dp">
 
                     <RadioButton
                         android:id="@+id/rbCampusCredit"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:buttonTint="#1D4ED8"
                         android:clickable="false" />
 
                     <TextView
@@ -226,7 +259,7 @@
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:text="Campus Credit"
-                        android:textColor="#111827"
+                        android:textColor="#0F172A"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -235,22 +268,91 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Available: R145.50"
-                        android:textColor="#2563EB"
-                        android:textSize="13sp" />
+                        android:textColor="#1D4ED8"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Order Summary Box -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                app:cardBackgroundColor="@android:color/white"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:strokeColor="#E2E8F0"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Order Summary"
+                        android:textColor="#0F172A"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Subtotal"
+                            android:textColor="#64748B"
+                            android:textSize="14sp" />
+                        <TextView
+                            android:id="@+id/tvPaymentSubtotal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="R0.00"
+                            android:textColor="#0F172A"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Platform Fee"
+                            android:textColor="#64748B"
+                            android:textSize="14sp" />
+                        <TextView
+                            android:id="@+id/tvPaymentFee"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="R0.00"
+                            android:textColor="#0F172A"
+                            android:textSize="14sp" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Bottom Summary + Place Order button -->
+    <!-- Bottom Fixed Bar -->
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cvPaymentSummary"
+        android:id="@+id/bottomSummaryBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="8dp"
         app:cardBackgroundColor="@android:color/white"
+        app:cardCornerRadius="0dp"
+        app:cardElevation="12dp"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
@@ -267,8 +369,8 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Order Total"
-                    android:textColor="#111827"
+                    android:text="Total"
+                    android:textColor="#0F172A"
                     android:textSize="16sp"
                     android:textStyle="bold" />
                 <TextView
@@ -276,7 +378,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="R0.00"
-                    android:textColor="#2563EB"
+                    android:textColor="#1D4ED8"
                     android:textSize="22sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -289,8 +391,9 @@
                 android:paddingVertical="14dp"
                 android:text="Place Order"
                 android:textSize="16sp"
-                app:backgroundTint="#2563EB"
+                app:backgroundTint="#1D4ED8"
                 app:cornerRadius="12dp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

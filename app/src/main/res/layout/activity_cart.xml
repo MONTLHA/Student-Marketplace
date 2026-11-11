@@ -7,15 +7,18 @@
     android:layout_height="match_parent"
     android:background="#F9FAFB">
 
-    <!-- Top App Bar -->
+
+    <!-- Top Bar -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/cartToolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@android:color/white"
+        android:elevation="2dp"
         app:navigationIcon="@drawable/ic_arrow_back_24"
+        app:navigationIconTint="#0F172A"
         app:title="Your Shopping Cart"
-        app:titleTextColor="#111827"
+        app:titleTextColor="#0F172A"
         app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Empty State Message (Hidden by default) -->

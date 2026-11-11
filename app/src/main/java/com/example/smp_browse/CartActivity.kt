@@ -2,6 +2,7 @@ package com.example.smp_browse
 
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -36,11 +37,13 @@ class CartActivity : AppCompatActivity() {
         val btnProceedCheckout = findViewById<MaterialButton>(R.id.btnProceedCheckout)
         val btnStartShopping = findViewById<MaterialButton>(R.id.btnStartShopping)
 
-        // 2. Toolbar back button
+        // 2. Toolbar back button (THIS handles the back arrow!)
         toolbar.setNavigationOnClickListener { finish() }
 
         // 2b. Start Shopping button (empty state)
-        btnStartShopping.setOnClickListener { finish() }
+        // Handle the top back button
+        //val btnBack = findViewById<ImageView>(R.id.btnBack)
+        //btnBack.setOnClickListener { finish() }
 
         // 3. Set up the RecyclerView
         rvCartItems.layoutManager = LinearLayoutManager(this)

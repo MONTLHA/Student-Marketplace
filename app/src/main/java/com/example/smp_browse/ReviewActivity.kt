@@ -52,7 +52,8 @@ class ReviewActivity : AppCompatActivity() {
         }
 
         // Find views
-        val toolbar = findViewById<MaterialToolbar>(R.id.reviewToolbar)
+        val btnBack = findViewById<ImageView>(R.id.btnBack)
+        val btnCancel = findViewById<TextView>(R.id.btnCancel)
         val ivReviewProduct = findViewById<ImageView>(R.id.ivReviewProduct)
         val tvProductTitle = findViewById<TextView>(R.id.tvReviewProductTitle)
         val tvProductPrice = findViewById<TextView>(R.id.tvReviewProductPrice)
@@ -70,8 +71,10 @@ class ReviewActivity : AppCompatActivity() {
             findViewById(R.id.star5)
         )
 
-        // Toolbar back
-        toolbar.setNavigationOnClickListener { finish() }
+        // Back and Cancel buttons both just close the screen
+        btnBack.setOnClickListener { finish() }
+        btnCancel.setOnClickListener { finish() }
+
 
         // Product info
         tvProductTitle.text = product.title
