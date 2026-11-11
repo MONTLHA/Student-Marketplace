@@ -1,4 +1,3 @@
-
 package com.example.smp_browse
 
 import android.view.LayoutInflater
@@ -9,26 +8,24 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.google.android.material.button.MaterialButton
 import java.util.Locale
 
 class SellerProductAdapter(
-    private var products: List<Product>
+    private var products: List<Product>,
+    private val onEditClick: (Product) -> Unit,
+    private val onDeleteClick: (Product) -> Unit,
+    private val showActions: Boolean = true   // <-- NEW
 ) : RecyclerView.Adapter<SellerProductAdapter.ProductViewHolder>() {
 
-    class ProductViewHolder(view: View) :
-        RecyclerView.ViewHolder(view) {
-        val image: ImageView =
-            view.findViewById(R.id.ivSellerProductImage)
-        val title: TextView =
-            view.findViewById(R.id.tvSellerProductTitle)
-        val category: TextView =
-            view.findViewById(R.id.tvSellerProductCategory)
-        val price: TextView =
-            view.findViewById(R.id.tvSellerProductPrice)
-        val stock: TextView =
-            view.findViewById(R.id.tvSellerProductStock)
-        val status: TextView =
-            view.findViewById(R.id.tvSellerProductStatus)
+    class ProductViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val image: ImageView = view.findViewById(R.id.ivSellerProductImage)
+        val title: TextView = view.findViewById(R.id.tvSellerProductTitle)
+        val price: TextView = view.findViewById(R.id.tvSellerProductPrice)
+        val stock: TextView = view.findViewById(R.id.tvSellerProductStock)
+        val status: TextView = view.findViewById(R.id.tvSellerProductStatus)
+        val btnEdit: MaterialButton = view.findViewById(R.id.btnEditListing)
+        val btnDelete: MaterialButton = view.findViewById(R.id.btnDeleteListing)
     }
 
     override fun onCreateViewHolder(
@@ -46,14 +43,10 @@ class SellerProductAdapter(
     ) {
         val product = products[position]
         holder.title.text = product.title
-        holder.category.text = listOf(product.category, product.condition)
-            .filter { it.isNotBlank() }
-            .joinToString(" / ")
-            .ifBlank { "Student listing" }
         holder.price.text = String.format(
             Locale.getDefault(), "R%.2f", product.price
         )
-        holder.stock.text = "${product.stockQuantity.coerceAtLeast(0)} in stock"
+        holder.stock.text = "Stock: ${product.stockQuantity.coerceAtLeast(0)}"
 
         val isAvailable = product.stockQuantity > 0
         holder.status.text = if (isAvailable) "Available" else "Out of stock"
@@ -63,10 +56,12 @@ class SellerProductAdapter(
         holder.status.setTextColor(
             ContextCompat.getColor(
                 holder.itemView.context,
-                if (isAvailable) R.color.seller_status_available else R.color.seller_status_unavailable
+                if (isAvailable) R.color.seller_status_available
+                else R.color.seller_status_unavailable
             )
         )
 
+        // Load image
         val imageUrl = product.imageUrls.firstOrNull()
         if (imageUrl.isNullOrBlank()) {
             Glide.with(holder.image).clear(holder.image)
@@ -80,6 +75,17 @@ class SellerProductAdapter(
                 .error(R.drawable.ic_categories)
                 .into(holder.image)
         }
+
+        if (showActions) {
+            holder.btnEdit.visibility = View.VISIBLE
+            holder.btnDelete.visibility = View.VISIBLE
+            holder.btnEdit.setOnClickListener { onEditClick(product) }
+            holder.btnDelete.setOnClickListener { onDeleteClick(product) }
+        } else {
+            holder.btnEdit.visibility = View.GONE
+            holder.btnDelete.visibility = View.GONE
+        }
+
     }
 
     override fun getItemCount() = products.size

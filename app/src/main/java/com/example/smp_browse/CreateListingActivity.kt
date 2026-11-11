@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.core.content.FileProvider
+import com.bumptech.glide.Glide
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
@@ -28,7 +29,6 @@ import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 
-
 class CreateListingActivity : AppCompatActivity() {
 
     private val db by lazy { FirebaseFirestore.getInstance() }
@@ -38,11 +38,18 @@ class CreateListingActivity : AppCompatActivity() {
     private var selectedImageUri: Uri? = null
     private var pendingCameraUri: Uri? = null
 
+    // The product being edited (null when creating a new listing)
+    private var editingProduct: Product? = null
+
+    // The current image URL(s) — either a new upload OR the original from Firestore
+    private var currentImageUrl: String? = null
+
     private val pickFromGalleryLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
         if (uri != null) {
             selectedImageUri = uri
+            currentImageUrl = null // New image replaces any existing one
             showImagePreview(uri)
         }
     }
@@ -53,6 +60,7 @@ class CreateListingActivity : AppCompatActivity() {
         val uri = pendingCameraUri
         if (success && uri != null) {
             selectedImageUri = uri
+            currentImageUrl = null
             showImagePreview(uri)
         }
     }
@@ -61,6 +69,14 @@ class CreateListingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         if (!AccountRoleManager.requireSeller(this)) return
         setContentView(R.layout.activity_create_listing)
+
+        // Check if we're editing an existing listing
+        editingProduct = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            intent.getSerializableExtra("EXTRA_EDIT_PRODUCT", Product::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getSerializableExtra("EXTRA_EDIT_PRODUCT") as? Product
+        }
 
         val title = findViewById<TextInputEditText>(R.id.etProductTitle)
         val description = findViewById<TextInputEditText>(R.id.etProductDescription)
@@ -71,10 +87,32 @@ class CreateListingActivity : AppCompatActivity() {
         val save = findViewById<Button>(R.id.btnSaveListing)
 
         val cvImagePreview = findViewById<CardView>(R.id.cvImagePreview)
-        //val ivImagePreview = findViewById<ImageView>(R.id.ivImagePreview)
-        //val llPlaceholder = findViewById<LinearLayout>(R.id.llImagePickerPlaceholder)
         val btnPickGallery = findViewById<Button>(R.id.btnPickGallery)
         val btnTakePhoto = findViewById<Button>(R.id.btnTakePhoto)
+
+        // ---------- EDIT MODE: Pre-fill fields ----------
+        editingProduct?.let { existing ->
+            title.setText(existing.title)
+            description.setText(existing.description)
+            price.setText(existing.price.toString())
+            stock.setText(existing.stockQuantity.toString())
+            save.text = "Update Listing"
+
+            // Try to pre-select the category and condition spinners
+            preselectSpinnerItem(category, existing.category)
+            preselectSpinnerItem(condition, existing.condition)
+
+            // Show the existing image (if any)
+            val existingImage = existing.imageUrls.firstOrNull()
+            if (!existingImage.isNullOrBlank()) {
+                currentImageUrl = existingImage
+                Glide.with(this)
+                    .load(existingImage)
+                    .into(findViewById<ImageView>(R.id.ivImagePreview))
+                findViewById<ImageView>(R.id.ivImagePreview).visibility = View.VISIBLE
+                findViewById<LinearLayout>(R.id.llImagePickerPlaceholder).visibility = View.GONE
+            }
+        }
 
         btnPickGallery.setOnClickListener {
             pickFromGalleryLauncher.launch("image/*")
@@ -87,7 +125,7 @@ class CreateListingActivity : AppCompatActivity() {
             val authority = "${packageName}.fileprovider"
             val uri = FileProvider.getUriForFile(this, authority, tempFile)
             pendingCameraUri = uri
-            takePhotoLauncher.launch(uri)   // <-- uri is non-null
+            takePhotoLauncher.launch(uri)
         }
 
         cvImagePreview.setOnClickListener {
@@ -120,10 +158,11 @@ class CreateListingActivity : AppCompatActivity() {
             }
 
             save.isEnabled = false
-            save.text = "Publishing..."
+            save.text = if (editingProduct != null) "Updating..." else "Publishing..."
 
             val imageUri = selectedImageUri
             if (imageUri != null) {
+                // User picked a new image → upload to Cloudinary, then save
                 uploadToCloudinary(
                     imageUri = imageUri,
                     onSuccess = { downloadUrl ->
@@ -142,13 +181,15 @@ class CreateListingActivity : AppCompatActivity() {
                     },
                     onFailure = { error ->
                         save.isEnabled = true
-                        save.text = "Publish Listing"
+                        save.text = if (editingProduct != null) "Update Listing" else "Publish Listing"
                         toast("Image upload failed: ${error.message}")
                     }
                 )
             } else {
+                // No new image → keep the existing image URL (or empty for new listings)
+                val existingImages = currentImageUrl?.let { listOf(it) } ?: emptyList()
                 saveListingToFirestore(
-                    imageUrls = emptyList(),
+                    imageUrls = existingImages,
                     productTitle = productTitle,
                     productDescription = productDescription,
                     productPrice = productPrice,
@@ -159,6 +200,20 @@ class CreateListingActivity : AppCompatActivity() {
                     sellerName = user.displayName ?: user.email ?: "Student Seller",
                     saveButton = save
                 )
+            }
+        }
+    }
+
+    /**
+     * Pre-selects a spinner item by its display text (case-insensitive).
+     * If no match is found, leaves the default selection.
+     */
+    private fun preselectSpinnerItem(spinner: Spinner, value: String) {
+        if (value.isBlank()) return
+        for (i in 0 until spinner.count) {
+            if (spinner.getItemAtPosition(i).toString().equals(value, ignoreCase = true)) {
+                spinner.setSelection(i)
+                return
             }
         }
     }
@@ -185,7 +240,6 @@ class CreateListingActivity : AppCompatActivity() {
         val url = "https://api.cloudinary.com/v1_1/$cloudName/image/upload"
 
         try {
-            // Read the image from the Uri into a temp file
             val inputStream = contentResolver.openInputStream(imageUri)
                 ?: throw IOException("Could not open image URI")
             val tempFile = File.createTempFile("upload_", ".jpg", cacheDir).apply {
@@ -196,7 +250,6 @@ class CreateListingActivity : AppCompatActivity() {
                 }
             }
 
-            // Build the multipart body with the "file" field and "upload_preset" field
             val requestBody = MultipartBody.Builder()
                 .setType(MultipartBody.FORM)
                 .addFormDataPart("upload_preset", uploadPreset)
@@ -253,7 +306,13 @@ class CreateListingActivity : AppCompatActivity() {
         sellerName: String,
         saveButton: Button
     ) {
-        val ref = db.collection("products").document()
+        // If editing → use the existing document. Otherwise → create a new one.
+        val ref = if (editingProduct != null) {
+            db.collection("products").document(editingProduct!!.id)
+        } else {
+            db.collection("products").document()
+        }
+
         val product = hashMapOf(
             "id" to ref.id,
             "title" to productTitle,
@@ -266,18 +325,18 @@ class CreateListingActivity : AppCompatActivity() {
             "sellerName" to sellerName,
             "stockQuantity" to productStock,
             "status" to if (productStock > 0) "available" else "out_of_stock",
-            "createdAt" to System.currentTimeMillis(),
+            "createdAt" to (editingProduct?.let { System.currentTimeMillis() } ?: System.currentTimeMillis()),
             "createdOn" to FieldValue.serverTimestamp()
         )
 
         ref.set(product)
             .addOnSuccessListener {
-                toast("Listing published successfully.")
+                toast(if (editingProduct != null) "Listing updated." else "Listing published successfully.")
                 finish()
             }
             .addOnFailureListener { error ->
                 saveButton.isEnabled = true
-                saveButton.text = "Publish Listing"
+                saveButton.text = if (editingProduct != null) "Update Listing" else "Publish Listing"
                 toast("Could not save listing: ${error.localizedMessage}")
             }
     }
