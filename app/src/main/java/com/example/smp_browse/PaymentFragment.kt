@@ -34,14 +34,14 @@ class PaymentFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         rbCard = view.findViewById(R.id.rbCard)
-        rbCampusCredit = view.findViewById(R.id.rbCampusCredit)
+
         cvCardOption = view.findViewById(R.id.cvCardOption)
         cvCampusCredit = view.findViewById(R.id.cvCampusCredit)
         llCardFields = view.findViewById(R.id.llCardFields)
 
         // Find views
         val rbCard = view.findViewById<RadioButton>(R.id.rbCard)
-        val rbCampusCredit = view.findViewById<RadioButton>(R.id.rbCampusCredit)
+
         val cvCardOption = view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.cvCardOption)
         val cvCampusCredit = view.findViewById<com.google.android.material.card.MaterialCardView>(R.id.cvCampusCredit)
         val llCardFields = view.findViewById<LinearLayout>(R.id.llCardFields)
