@@ -6,6 +6,9 @@ import android.graphics.Color
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 object BottomNavigationHelper {
@@ -15,6 +18,17 @@ object BottomNavigationHelper {
     }
 
     fun setupBottomNavigation(activity: Activity, activeTab: Tab) {
+        val sharedNavigation = activity.findViewById<LinearLayout>(R.id.bottomNavigation)
+        if (sharedNavigation != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(sharedNavigation) { view, insets ->
+                val navigationBarInset =
+                    insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                view.updatePadding(bottom = navigationBarInset)
+                insets
+            }
+            ViewCompat.requestApplyInsets(sharedNavigation)
+        }
+
         val role = AccountRoleManager.cachedRole(activity)
         val isBuyer = role == AccountRoleManager.BUYER
         val isSeller = role == AccountRoleManager.SELLER
