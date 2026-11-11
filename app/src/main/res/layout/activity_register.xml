@@ -78,7 +78,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:hint="University Email"
-                        app:helperText="Must use a valid .edu or .ac.za address">
+                        app:helperText="Must use a valid .edu.za">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etRegisterEmail"

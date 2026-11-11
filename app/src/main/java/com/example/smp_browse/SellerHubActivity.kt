@@ -1,4 +1,3 @@
-
 package com.example.smp_browse
 
 import android.content.Intent
@@ -7,9 +6,11 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -18,9 +19,7 @@ class SellerHubActivity : AppCompatActivity() {
     private val db by lazy { FirebaseFirestore.getInstance() }
     private val auth by lazy { FirebaseAuth.getInstance() }
     private lateinit var adapter: SellerProductAdapter
-    private lateinit var emptyText: TextView
-    private lateinit var activeListingsCount: TextView
-    private lateinit var stockUnitsCount: TextView
+    private lateinit var emptyText: View
     private lateinit var listingCount: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,36 +28,35 @@ class SellerHubActivity : AppCompatActivity() {
         setContentView(R.layout.activity_seller_hub)
         BottomNavigationHelper.setupBottomNavigation(this, BottomNavigationHelper.Tab.SELL)
 
-        emptyText = findViewById(R.id.tvSellerEmpty)
-        activeListingsCount = findViewById(R.id.tvActiveListingsCount)
-        stockUnitsCount = findViewById(R.id.tvStockUnitsCount)
-        listingCount = findViewById(R.id.tvListingCount)
-        val recycler = findViewById<RecyclerView>(R.id.rvSellerProducts)
-        adapter = SellerProductAdapter(emptyList())
+        // Top-right "+ List Item" button
+        findViewById<MaterialButton>(R.id.btnQuickList).setOnClickListener {
+            startActivity(Intent(this, CreateListingActivity::class.java))
+        }
 
+        emptyText = findViewById(R.id.tvSellerEmpty)
+        listingCount = findViewById(R.id.tvListingCount)
+
+        val recycler = findViewById<RecyclerView>(R.id.rvSellerProducts)
+        adapter = SellerProductAdapter(
+            emptyList(),
+            onEditClick = { product -> onEditListing(product) },
+            onDeleteClick = { product -> onDeleteListing(product) }
+        )
         recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = adapter
 
-        findViewById<Button>(R.id.btnOpenCreateListing)
-            .setOnClickListener {
-                startActivity(
-                    Intent(this, CreateListingActivity::class.java)
-                )
-            }
+        // Hidden "Create Listing" button kept for compatibility
+        findViewById<MaterialButton>(R.id.btnOpenCreateListing).setOnClickListener {
+            startActivity(Intent(this, CreateListingActivity::class.java))
+        }
 
-        findViewById<Button>(R.id.btnInventoryReport)
-            .setOnClickListener {
-                startActivity(
-                    Intent(this, InventoryReportActivity::class.java)
-                )
-            }
+        findViewById<Button>(R.id.btnInventoryReport).setOnClickListener {
+            startActivity(Intent(this, InventoryReportActivity::class.java))
+        }
 
-        findViewById<Button>(R.id.btnSalesReport)
-            .setOnClickListener {
-                startActivity(
-                    Intent(this, SalesReportActivity::class.java)
-                )
-            }
+        findViewById<Button>(R.id.btnSalesReport).setOnClickListener {
+            startActivity(Intent(this, SalesReportActivity::class.java))
+        }
     }
 
     override fun onResume() {
@@ -69,36 +67,27 @@ class SellerHubActivity : AppCompatActivity() {
     private fun loadListings() {
         val user = auth.currentUser
         if (user == null) {
-            updateSummary(emptyList())
             emptyText.visibility = View.VISIBLE
-            emptyText.text = "Please sign in to manage your listings."
             adapter.updateProducts(emptyList())
             return
         }
 
-        emptyText.visibility = View.VISIBLE
-        emptyText.text = "Loading listings..."
+        emptyText.visibility = View.GONE
 
         db.collection("products")
             .whereEqualTo("sellerId", user.uid)
             .get()
             .addOnSuccessListener { snapshot ->
                 val products = snapshot.documents.mapNotNull { doc ->
-                    doc.toObject(Product::class.java)
+                    doc.toObject(Product::class.java)?.copy(id = doc.id)
                 }
-
                 adapter.updateProducts(products)
-                updateSummary(products)
+                listingCount.text = "${products.size} total"
                 emptyText.visibility =
                     if (products.isEmpty()) View.VISIBLE else View.GONE
-
-                if (products.isEmpty()) {
-                    emptyText.text = "You haven't listed any products yet."
-                }
             }
             .addOnFailureListener { error ->
                 emptyText.visibility = View.VISIBLE
-                emptyText.text = "Could not load listings."
                 Toast.makeText(
                     this,
                     error.localizedMessage ?: "Firestore error",
@@ -107,9 +96,40 @@ class SellerHubActivity : AppCompatActivity() {
             }
     }
 
-    private fun updateSummary(products: List<Product>) {
-            activeListingsCount.text = products.count { it.stockQuantity > 0 }.toString()
-            stockUnitsCount.text = products.sumOf { it.stockQuantity.coerceAtLeast(0) }.toString()
-            listingCount.text = "${products.size} ${if (products.size == 1) "ITEM" else "ITEMS"}"
+    /**
+     * Opens CreateListingActivity in "edit" mode, passing the product data.
+     */
+    private fun onEditListing(product: Product) {
+        val intent = Intent(this, CreateListingActivity::class.java).apply {
+            putExtra("EXTRA_EDIT_PRODUCT", product)
+        }
+        startActivity(intent)
+    }
+
+    /**
+     * Confirms, then deletes the product from Firestore.
+     */
+    private fun onDeleteListing(product: Product) {
+        AlertDialog.Builder(this)
+            .setTitle("Delete listing?")
+            .setMessage("Are you sure you want to permanently delete \"${product.title}\"? This cannot be undone.")
+            .setPositiveButton("Delete") { _, _ ->
+                db.collection("products")
+                    .document(product.id)
+                    .delete()
+                    .addOnSuccessListener {
+                        Toast.makeText(this, "Listing deleted.", Toast.LENGTH_SHORT).show()
+                        loadListings() // Refresh
+                    }
+                    .addOnFailureListener { e ->
+                        Toast.makeText(
+                            this,
+                            "Failed to delete: ${e.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 }

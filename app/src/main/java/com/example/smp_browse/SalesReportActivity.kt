@@ -1,4 +1,3 @@
-
 package com.example.smp_browse
 
 import android.os.Bundle
@@ -16,15 +15,20 @@ class SalesReportActivity : AppCompatActivity() {
         if (!AccountRoleManager.requireSeller(this)) return
         setContentView(R.layout.activity_sales_report)
 
-        val summary = findViewById<TextView>(R.id.tvSalesSummary)
+        findViewById<android.widget.ImageView>(R.id.btnSalesBack)
+            .setOnClickListener { finish() }
         val note = findViewById<TextView>(R.id.tvSalesNote)
-        val user = FirebaseAuth.getInstance().currentUser
+        val tvCompletedOrders = findViewById<TextView>(R.id.tvCompletedOrders)
+        val tvUnitsSold = findViewById<TextView>(R.id.tvUnitsSold)
+        val tvRevenue = findViewById<TextView>(R.id.tvRevenue)
 
+        val user = FirebaseAuth.getInstance().currentUser
         if (user == null) {
-            summary.text = "Please sign in to view your sales."
+            Toast.makeText(this, "Please sign in to view your sales.", Toast.LENGTH_LONG).show()
+            finish()
             return
         }
-//test
+
         FirebaseFirestore.getInstance()
             .collection("orders")
             .get()
@@ -35,28 +39,20 @@ class SalesReportActivity : AppCompatActivity() {
                 var matchedOrders = 0
 
                 for (document in result.documents) {
-                    val status = document.getString("status")
-                        ?.lowercase(Locale.ROOT)
+                    val status = document.getString("status")?.lowercase(Locale.ROOT)
+                    if (status !in listOf("completed", "delivered")) continue
 
-                    if (status !in listOf(
-                            "completed", "delivered"
-                        )) continue
-
-                    val items = document.get("items") as? List<*>
-                        ?: continue
+                    val items = document.get("items") as? List<*> ?: continue
 
                     var orderMatched = false
                     for (entry in items) {
                         val item = entry as? Map<*, *> ?: continue
-                        val product = item["product"] as? Map<*, *>
-                            ?: continue
+                        val product = item["product"] as? Map<*, *> ?: continue
 
                         if (product["sellerId"] != user.uid) continue
 
-                        val quantity = (item["quantity"] as? Number)
-                            ?.toInt() ?: 0
-                        val lineTotal = (item["lineTotal"] as? Number)
-                            ?.toDouble() ?: 0.0
+                        val quantity = (item["quantity"] as? Number)?.toInt() ?: 0
+                        val lineTotal = (item["lineTotal"] as? Number)?.toDouble() ?: 0.0
 
                         unitsSold += quantity
                         revenue += lineTotal
@@ -69,28 +65,21 @@ class SalesReportActivity : AppCompatActivity() {
                     }
                 }
 
-                summary.text = String.format(
-                    Locale.getDefault(),
-                    "Completed orders: %d\nUnits sold: %d\n" +
-                            "Product revenue: R%.2f",
-                    completedOrders,
-                    unitsSold,
-                    revenue
-                )
+                // Update the new stat cards
+                tvCompletedOrders.text = completedOrders.toString()
+                tvUnitsSold.text = unitsSold.toString()
+                tvRevenue.text = String.format(Locale.getDefault(), "R%.2f", revenue)
 
                 note.text = if (matchedOrders == 0) {
-                    "No attributable completed sales were found. " +
-                            "Existing orders may have empty sellerId values."
+                    "No attributable completed sales were found. Existing orders may have empty sellerId values."
                 } else {
-                    "Revenue sums the matched product line totals. " +
-                            "Pending orders are excluded."
+                    "Revenue sums the matched product line totals. Pending orders are excluded."
                 }
             }
             .addOnFailureListener { error ->
-                summary.text = "Unable to load sales data."
                 Toast.makeText(
                     this,
-                    error.localizedMessage ?: "Firestore error",
+                    "Unable to load sales: ${error.localizedMessage}",
                     Toast.LENGTH_LONG
                 ).show()
             }
